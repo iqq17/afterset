@@ -440,3 +440,28 @@ html.no-js .ln>span{transform:none}
   .film__shade{background:linear-gradient(0deg,var(--ink) 18%,rgba(11,11,12,.6) 34%,rgba(11,11,12,0) 52%),radial-gradient(60% 40% at 80% 0,rgba(168,216,234,.14),transparent 70%)}
   .packs u{white-space:nowrap}
 }
+
+/* ---------- phone: one clean pass, about 4 screens ---------- */
+.ticks small{color:var(--ash);font-size:.82em;margin-left:6px}
+@media(max-width:820px){
+  .ingr,.how__note,.formula__media,.shop__media .frame,.foot__cols{display:none}
+  .statement{padding:64px var(--pad) 56px}
+  .statement__text{font-size:27px;line-height:1.16}
+  .stats{margin-top:36px}
+  .formula,.how,.shop,.faq{padding-top:56px;padding-bottom:56px}
+  .formula .display,.how .display,.shop .display{font-size:44px}
+  .how__head{margin-bottom:22px}
+  .steps{display:block;overflow:visible;margin:0;padding:0}
+  .step{display:block;border-top:1px solid var(--line);padding:16px 0}
+  .step:last-child{border-bottom:1px solid var(--line)}
+  .step .frame{display:none}
+  .step__meta{display:grid;grid-template-columns:96px 1fr;column-gap:14px;padding:0;align-items:baseline}
+  .step__meta .mono{grid-row:span 2;font-size:11px}
+  .step h3{margin:0 0 4px;font-size:26px}
+  .step p{font-size:14px}
+  .shop__media{order:2}
+  .shop__trust{margin-top:8px}
+  .foot{padding-top:56px}
+  .foot__top{padding-bottom:36px;border-bottom:0}
+  .foot__line{font-size:40px}
+}
