@@ -34,11 +34,24 @@
   </nav>
   <div class="nav__right">
     <a class="nav__shop" href="#shop">Pre-order</a>
+    <button class="menubtn" id="menuBtn" aria-label="Open menu" aria-controls="menu" aria-expanded="false"><i></i><i></i></button>
     <button class="bagbtn" id="bagBtn" aria-label="Open bag" aria-controls="drawer" aria-expanded="false">
       <span>Bag</span><b id="bagCount">0</b>
     </button>
   </div>
+  <span class="nav__progress" aria-hidden="true"><i id="navProg"></i></span>
 </header>
+
+<div class="menu" id="menu" aria-hidden="true" hidden>
+  <nav class="menu__links" aria-label="Menu">
+    <a href="#formula"><small>01</small>Formula</a>
+    <a href="#how"><small>02</small>How it works</a>
+    <a href="#shop"><small>03</small>Build your pack</a>
+    <a href="#faq"><small>04</small>Questions</a>
+  </nav>
+  <a class="cta-solid menu__cta" href="#shop"><span>Pre-order · from £5</span><i aria-hidden="true">→</i></a>
+  <p class="menu__note">Free UK delivery over £20 · Pay nothing until we ship</p>
+</div>
 
 <main id="main">
 <!-- 01 HERO / FILM -->
@@ -48,7 +61,7 @@
       data-src="/assets/film.mp4" data-src-mobile="/assets/film-mobile.mp4" data-poster-mobile="/assets/film-poster-mobile.webp"></video>
     <div class="film__shade" aria-hidden="true"></div>
 
-    <article class="chap is-on" data-from="0" data-to=".34">
+    <article class="chap is-on" data-from="0" data-to=".1">
       <p class="chap__kicker">XL body wipes · Pre-order</p>
       <h1 class="display"><span class="ln"><span>Shower-fresh</span></span><span class="ln"><span>in 30 seconds.</span></span></h1>
       <a class="cta-solid" href="#shop"><span>Choose your pack</span><i aria-hidden="true">→</i></a>

@@ -89,7 +89,7 @@
   var filmSec = $(".film"), chaps = $$(".chap"), tc = $("#tc"), hudBar = $("#hudBar");
   var cur = 0, lastT = -1, blobbed = false, autoplay = false;
   // Desktop: the opening (pouch to burst) plays by itself, then scroll scrubs the rest.
-  var INTRO = 0.16, introP = 0, introT0 = 0, introDone = false, introSettled = false;
+  var INTRO = 0.06, introP = 0, introT0 = 0, introDone = false, introSettled = false;
   function loadFilm() {
     if (!film) return;
     var src = mobile.matches ? film.dataset.srcMobile : film.dataset.src;
@@ -175,6 +175,22 @@
   }
 
   /* ---------- nav, fab, marquee ---------- */
+  var navProg = $("#navProg");
+  /* ---------- phone menu ---------- */
+  var menu = $("#menu"), menuBtn = $("#menuBtn");
+  function setMenu(open) {
+    if (!menu) return;
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menu.setAttribute("aria-hidden", String(!open));
+    $("#nav").classList.toggle("menu-open", open);
+    if (open) { menu.hidden = false; requestAnimationFrame(function () { menu.classList.add("on"); }); if (lenis) lenis.stop(); }
+    else { menu.classList.remove("on"); setTimeout(function () { if (!menu.classList.contains("on")) menu.hidden = true; }, 400); if (lenis) lenis.start(); }
+  }
+  if (menuBtn) {
+    menuBtn.addEventListener("click", function () { setMenu(menuBtn.getAttribute("aria-expanded") !== "true"); });
+    menu.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
+    addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
+  }
   var nav = $("#nav"), fab = $("#fab"), shop = $("#shop"), track = $(".marquee__track"), half = 0, lastY = 0;
   if (track) {
     track.innerHTML += track.innerHTML;
@@ -184,9 +200,7 @@
   function chromeFrame() {
     var y = scrollY, filmEnd = filmSec.offsetTop + filmSec.offsetHeight - innerHeight;
     nav.classList.toggle("solid", y > filmEnd - 40);
-    nav.classList.toggle("hide", y > filmEnd + 200 && y > lastY + 2 && !bagOpen);
-    if (y < lastY - 2) nav.classList.remove("hide");
-    if (mobile.matches) { if (y > lastY + 4) fab.classList.add("away"); else if (y < lastY - 4) fab.classList.remove("away"); }
+    if (navProg) { var dh = document.documentElement.scrollHeight - innerHeight; navProg.style.transform = "scaleX(" + (dh > 0 ? y / dh : 0).toFixed(4) + ")"; }
     lastY = y;
     var sr = shop.getBoundingClientRect();
     fab.classList.toggle("on", y > filmEnd + innerHeight * 0.3 && sr.top > innerHeight * 0.8 && !(sr.bottom < 0 && y > document.body.scrollHeight - innerHeight * 2));
