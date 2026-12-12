@@ -749,3 +749,7 @@ html.film-lock,html.film-lock body{overflow:hidden;overscroll-behavior:none;touc
 .inside__item em{align-self:flex-start;margin:12px 0 0}
 .inside__item{min-height:46vh}
 @media(max-width:820px){.inside__img{max-width:none}.inside__item{min-height:0}}
+
+.inside .back{margin-top:18px}
+@media(max-width:820px){.inside .back{padding:0 var(--pad)}}
+@media(max-width:820px){.inside .back{padding:18px 0 0;margin:18px var(--pad) 0}}
