@@ -87,33 +87,20 @@
 
   /* ---------- film scrub ---------- */
   var filmSec = $(".film"), chaps = $$(".chap"), tc = $("#tc"), hudBar = $("#hudBar");
-  var cur = 0, lastT = -1, blobbed = false, autoplay = false;
-  // Desktop: the opening (pouch to burst) plays by itself, then scroll scrubs the rest.
-  var INTRO = 0.06, introP = 0, introT0 = 0, introDone = false, introSettled = false;
+  var cur = 0, filmP = 0, lastT = -1, blobbed = false, autoplay = false;
+  // Both sizes: the film plays by itself once and holds on the wipe. Scrolling nudges it along (never backwards).
   function loadFilm() {
     if (!film) return;
     var src = mobile.matches ? film.dataset.srcMobile : film.dataset.src;
     if (mobile.matches && film.dataset.posterMobile) film.poster = film.dataset.posterMobile;
     if (reduce) return; // keep the poster only
-    if (mobile.matches) {
-      // Phones: the film simply plays once and holds on the last frame. No scroll-jacking.
-      autoplay = true; film.src = src;
-      var go = function () { var q = film.play(); if (q && q.catch) q.catch(function () {}); };
-      film.addEventListener("loadeddata", go, { once: true });
-      if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
-        es.forEach(function (e) { if (e.isIntersecting && film.ended) { film.currentTime = 0; go(); } });
-      }, { threshold: 0.6 }).observe(film);
-      return;
-    }
-    // Blob-backed source makes reverse seeking instant.
+    autoplay = true;
+    var go = function () { setTimeout(function () { var q = film.play(); if (q && q.catch) q.catch(function () {}); }, mobile.matches ? 150 : 450); };
+    film.addEventListener("loadeddata", go, { once: true });
     fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
       film.src = URL.createObjectURL(b); blobbed = true;
     }).catch(function () { film.src = src; });
     film.addEventListener("error", function () { if (blobbed) { blobbed = false; film.src = src; } });
-    film.addEventListener("loadeddata", function () {
-      introT0 = performance.now();
-      var q = film.play(); if (q && q.then) q.then(function () { film.pause(); lastT = -1; }).catch(function () {});
-    }, { once: true });
   }
   function progress(el) {
     var r = el.getBoundingClientRect();
@@ -121,35 +108,32 @@
   }
   var lastChap = -1;
   function filmFrame() {
-    if (autoplay) {
-      var f = film.duration ? film.currentTime / film.duration : 0;
-      tc.textContent = String(Math.round(f * 30)).padStart(2, "0");
-      hudBar.style.transform = "scaleX(" + f.toFixed(4) + ")";
-      return;
-    }
-    var p = progress(filmSec);
+    if (!film) return;
+    var d = film.duration || 0;
+    // scroll position through the hero, 0..1 (desktop: sticky stage; phone: hero leaving the screen)
+    var p = mobile.matches ? clamp(scrollY / Math.max(1, filmSec.offsetHeight * 0.7), 0, 1) : progress(filmSec);
+    filmP = p;
     cur += (p - cur) * (reduce ? 1 : 0.12);
     if (Math.abs(p - cur) < 0.0005) cur = p;
-    if (film.readyState > 1 && film.duration) {
-      var sp = Math.min(cur / 0.9, 1);
-      if (introT0 && !introDone) {
-        var k0 = clamp((performance.now() - introT0 - 500) / 2600, 0, 1);
-        introP = INTRO * (1 - Math.pow(1 - k0, 3));
-        introSettled = k0 >= 1;
-        if (sp > introP && introSettled) introDone = true; // once scroll takes over, the top of the page is frame 0 again
+    if (autoplay && d && film.readyState > 1) {
+      var want = cur * (d - 0.04);
+      if (want > film.currentTime + 0.12) {
+        // subtle scrub: scrolling moves the film ahead of its own playback
+        try { film.currentTime = want; } catch (e) {}
+        if (film.paused && !film.ended && want < d - 0.05) { var q = film.play(); if (q && q.catch) q.catch(function () {}); }
       }
-      var t = (introDone ? sp : Math.max(introP, sp)) * (film.duration - 0.05);
-      if (Math.abs(t - lastT) > 0.01) { try { film.currentTime = t; } catch (e) {} lastT = t; }
     }
+    var f = d ? film.currentTime / d : 0;
     var idx = -1;
-    chaps.forEach(function (c, i) { if (cur >= +c.dataset.from && cur < +c.dataset.to) idx = i; });
+    if (mobile.matches || reduce || !autoplay) idx = 0;
+    else if (f < 0.16 || f > 0.9) idx = 0; // headline on the calm opening and on the closing wipe, not over the burst
+    filmSec.classList.toggle("is-end", f > 0.9);
     if (idx !== lastChap) {
       lastChap = idx;
       chaps.forEach(function (c, i) { c.classList.toggle("is-on", i === idx); });
     }
-    var k = clamp(cur / 0.24, 0, 1); filmSec.style.setProperty("--vx", (1 - k * k * (3 - 2 * k)).toFixed(4));
-    tc.textContent = String(Math.round(cur * 30)).padStart(2, "0");
-    hudBar.style.transform = "scaleX(" + cur.toFixed(4) + ")";
+    tc.textContent = String(Math.round(f * 30)).padStart(2, "0");
+    hudBar.style.transform = "scaleX(" + f.toFixed(4) + ")";
   }
 
   /* ---------- footer wordmark fills slowly as you reach the bottom ---------- */
@@ -234,7 +218,7 @@
   var ly = -1, idle = 0;
   function loop() {
     var y = scrollY;
-    if (y === ly && idle > 30 && (!autoplay || film.paused) && (autoplay || reduce || introSettled) && Math.abs(progress(filmSec) - cur) < 0.001) { requestAnimationFrame(loop); return; }
+    if (y === ly && idle > 30 && (!autoplay || film.paused) && Math.abs(filmP - cur) < 0.001) { requestAnimationFrame(loop); return; }
     idle = y === ly ? idle + 1 : 0; ly = y;
     filmFrame(); chromeFrame(); statementFrame(); ingrFrame();
     requestAnimationFrame(loop);
