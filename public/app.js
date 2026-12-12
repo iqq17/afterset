@@ -1,0 +1,518 @@
+(function () {
+  "use strict";
+  var doc = document.documentElement;
+  doc.classList.remove("no-js");
+  doc.classList.add("js");
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var clamp = function (x, a, b) { return Math.min(b, Math.max(a, x)); };
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var mobile = matchMedia("(max-width: 820px)");
+
+  /* ---------- catalog (display only; the server recomputes every price) ---------- */
+  var FORMULAS = {
+    antibacterial: { name: "Antibacterial", note: "With salicylic acid", img: "/assets/sachets-front.webp" },
+    gentle: { name: "Gentle", note: "Aloe vera and chamomile", img: "/assets/pouches.webp" }
+  };
+  var PACKS = { 10: 900, 20: 1600, 50: 3500 };
+  var FREE_SHIP_FROM = 3000;
+  var SHIPPING = {
+    standard: { label: "Standard UK delivery", note: "2 to 4 working days after dispatch", price: 350 },
+    express: { label: "Express UK delivery", note: "Next working day after dispatch", price: 595 }
+  };
+  var CONFIG = { stripe: false, shipWindow: "early 2027" };
+  var gbp = function (p) { return "£" + (p / 100).toFixed(2); };
+  var gbpShort = function (p) { return p % 100 ? gbp(p) : "£" + p / 100; };
+
+  /* ---------- toast ---------- */
+  var toastT;
+  function toast(msg) {
+    var t = $("#toast"); t.textContent = msg; t.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("on"); }, 2400);
+  }
+
+  /* ---------- smooth scroll ---------- */
+  var lenis = null;
+  function initLenis() {
+    if (reduce || !window.Lenis) return;
+    try {
+      lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true });
+      var raf = function (t) { lenis.raf(t); requestAnimationFrame(raf); };
+      requestAnimationFrame(raf);
+    } catch (e) { lenis = null; }
+  }
+  function scrollToEl(el) {
+    if (!el) return;
+    if (lenis) lenis.scrollTo(el, { offset: -10, duration: 1.4 });
+    else el.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = a.getAttribute("href");
+    if (id.length < 2) return;
+    var el = document.querySelector(id);
+    if (!el) return;
+    e.preventDefault();
+    if (a.dataset.quickLink) setFormula(a.dataset.quickLink);
+    scrollToEl(el);
+  });
+
+  /* ---------- loader ---------- */
+  var film = $("#film");
+  function runLoader(done) {
+    var L = $("#loader");
+    if (reduce || !L) { doc.classList.add("no-loader"); done(); return; }
+    var num = $("#loadNum"), bar = $("#loadBar"), t0 = performance.now(), p = 0, fin = false;
+    function end() {
+      if (fin) return; fin = true;
+      num.textContent = "30"; bar.style.transform = "scaleX(1)";
+      setTimeout(function () { L.classList.add("out"); done(); setTimeout(function () { L.remove(); }, 1100); }, 220);
+    }
+    (function tick() {
+      var el = performance.now() - t0, ready = film && film.readyState >= 2;
+      var target = ready ? 100 : Math.min(85, el / 22);
+      p += (target - p) * 0.12;
+      num.textContent = String(Math.round(p * 0.3)).padStart(2, "0");
+      bar.style.transform = "scaleX(" + p / 100 + ")";
+      if ((ready && el > 700 && p > 97) || el > 2600) return end();
+      requestAnimationFrame(tick);
+    })();
+  }
+
+  /* ---------- film scrub ---------- */
+  var filmSec = $(".film"), chaps = $$(".chap"), tc = $("#tc"), hudBar = $("#hudBar");
+  var cur = 0, lastT = -1, blobbed = false;
+  function loadFilm() {
+    if (!film) return;
+    var src = mobile.matches ? film.dataset.srcMobile : film.dataset.src;
+    if (mobile.matches && film.dataset.posterMobile) film.poster = film.dataset.posterMobile;
+    if (reduce) return; // keep the poster only
+    // Blob-backed source makes reverse seeking instant.
+    fetch(src).then(function (r) { return r.blob(); }).then(function (b) {
+      film.src = URL.createObjectURL(b); blobbed = true;
+    }).catch(function () { film.src = src; });
+    film.addEventListener("loadeddata", function () {
+      var q = film.play(); if (q && q.then) q.then(function () { film.pause(); lastT = -1; }).catch(function () {});
+    }, { once: true });
+  }
+  function progress(el) {
+    var r = el.getBoundingClientRect();
+    return clamp(-r.top / (r.height - innerHeight), 0, 1);
+  }
+  var lastChap = -1;
+  function filmFrame() {
+    var p = progress(filmSec);
+    cur += (p - cur) * (reduce ? 1 : 0.12);
+    if (Math.abs(p - cur) < 0.0005) cur = p;
+    if (film.readyState > 1 && film.duration) {
+      var t = Math.min(cur / 0.9, 1) * (film.duration - 0.05);
+      if (Math.abs(t - lastT) > 0.01) { try { film.currentTime = t; } catch (e) {} lastT = t; }
+    }
+    var idx = -1;
+    chaps.forEach(function (c, i) { if (cur >= +c.dataset.from && cur < +c.dataset.to) idx = i; });
+    if (idx !== lastChap) {
+      lastChap = idx;
+      chaps.forEach(function (c, i) { c.classList.toggle("is-on", i === idx); });
+    }
+    var k = clamp(cur / 0.24, 0, 1); filmSec.style.setProperty("--vx", (1 - k * k * (3 - 2 * k)).toFixed(4));
+    tc.textContent = String(Math.round(cur * 30)).padStart(2, "0");
+    hudBar.style.transform = "scaleX(" + cur.toFixed(4) + ")";
+  }
+
+  /* ---------- nav, fab, marquee ---------- */
+  var nav = $("#nav"), fab = $("#fab"), shop = $("#shop"), track = $(".marquee__track"), half = 0, lastY = 0;
+  if (track) {
+    track.innerHTML += track.innerHTML;
+    var mh = function () { half = track.scrollWidth / 2; };
+    mh(); addEventListener("resize", mh); if (document.fonts) document.fonts.ready.then(mh);
+  }
+  function chromeFrame() {
+    var y = scrollY, filmEnd = filmSec.offsetTop + filmSec.offsetHeight - innerHeight;
+    nav.classList.toggle("solid", y > filmEnd - 40);
+    nav.classList.toggle("hide", y > filmEnd + 200 && y > lastY + 2 && !bagOpen);
+    if (y < lastY - 2) nav.classList.remove("hide");
+    if (mobile.matches) { if (y > lastY + 4) fab.classList.add("away"); else if (y < lastY - 4) fab.classList.remove("away"); }
+    lastY = y;
+    var sr = shop.getBoundingClientRect();
+    fab.classList.toggle("on", y > filmEnd + innerHeight * 0.3 && sr.top > innerHeight * 0.8 && !(sr.bottom < 0 && y > document.body.scrollHeight - innerHeight * 2));
+    if (track && half && !reduce) track.style.transform = "translate3d(" + -((y * 0.4) % half) + "px,0,0)";
+  }
+
+  /* ---------- statement word highlight ---------- */
+  var words = [];
+  var st = $("[data-split]");
+  if (st) {
+    st.innerHTML = st.textContent.trim().split(/\s+/).map(function (w) { return '<span class="w">' + w + "</span>"; }).join(" ");
+    words = $$(".w", st);
+  }
+  function statementFrame() {
+    if (!words.length) return;
+    var r = st.getBoundingClientRect();
+    var p = clamp((innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.35), 0, 1);
+    var n = Math.round(p * words.length);
+    for (var i = 0; i < words.length; i++) words[i].classList.toggle("on", i < n || reduce);
+  }
+
+  /* ---------- ingredients active row ---------- */
+  var ingr = $$(".ingr__list li");
+  function ingrFrame() {
+    var mid = innerHeight * 0.5, best = -1, bd = 1e9;
+    ingr.forEach(function (li, i) { var r = li.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid); if (d < bd) { bd = d; best = i; } });
+    ingr.forEach(function (li, i) { li.classList.toggle("on", i === best && bd < innerHeight * 0.3); });
+  }
+
+  /* ---------- main loop ---------- */
+  var ly = -1, idle = 0;
+  function loop() {
+    var y = scrollY;
+    if (y === ly && idle > 30 && Math.abs(progress(filmSec) - cur) < 0.001) { requestAnimationFrame(loop); return; }
+    idle = y === ly ? idle + 1 : 0; ly = y;
+    filmFrame(); chromeFrame(); statementFrame(); ingrFrame();
+    requestAnimationFrame(loop);
+  }
+  addEventListener("resize", function () { idle = 0; });
+
+  /* ---------- reveals + counters ---------- */
+  function initReveals() {
+    if (!("IntersectionObserver" in window)) { $$(".reveal-img").forEach(function (e) { e.classList.add("in"); }); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    $$(".reveal-img").forEach(function (e) { io.observe(e); });
+    var cio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return; cio.unobserve(e.target);
+        var el = e.target, to = +el.dataset.count, t0 = performance.now();
+        if (reduce || to === 0) return;
+        (function f(now) { var k = clamp((now - t0) / 1200, 0, 1); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(t0);
+      });
+    }, { threshold: 0.6 });
+    $$("[data-count]").forEach(function (e) { cio.observe(e); });
+  }
+
+  /* ---------- formula tabs ---------- */
+  var ftabs = $(".ftabs"), tabs = $$(".ftabs [role=tab]");
+  function selectTab(i, focus) {
+    tabs.forEach(function (t, k) {
+      var on = k === i; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
+      $("#" + t.getAttribute("aria-controls")).hidden = !on;
+    });
+    ftabs.dataset.i = i; if (focus) tabs[i].focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { selectTab(i); });
+    t.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); selectTab((i + 1) % tabs.length, true); }
+    });
+  });
+  $$("[data-quick]").forEach(function (b) {
+    b.addEventListener("click", function () { setFormula(b.dataset.quick); scrollToEl(shop); });
+  });
+
+  /* ---------- configurator ---------- */
+  var qty = 1;
+  function sel() {
+    return { formula: $('input[name=formula]:checked').value, pack: +$('input[name=pack]:checked').value, qty: qty };
+  }
+  function setFormula(f) {
+    var r = $('input[name=formula][value="' + f + '"]'); if (r) { r.checked = true; updateShop(); }
+  }
+  function updateShop() {
+    var s = sel(), price = PACKS[s.pack] * s.qty;
+    $("#qty").textContent = s.qty;
+    $("#shopSummary").textContent = (s.qty > 1 ? s.qty + " × " : "") + s.pack + " " + FORMULAS[s.formula].name + " wipes";
+    var pr = $("#shopPrice"); pr.textContent = gbp(price); pr.classList.remove("tick"); void pr.offsetWidth; pr.classList.add("tick");
+    $("#addMsg").textContent = "";
+  }
+  $$('input[name=formula], input[name=pack]').forEach(function (r) { r.addEventListener("change", updateShop); });
+  $$(".shop [data-step]").forEach(function (b) {
+    b.addEventListener("click", function () { qty = clamp(qty + +b.dataset.step, 1, 10); updateShop(); });
+  });
+
+  /* ---------- cart ---------- */
+  var CART_KEY = "afterset.bag.v1";
+  var cart = [];
+  try { cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]").filter(validLine); } catch (e) { cart = []; }
+  function validLine(l) { return l && FORMULAS[l.formula] && PACKS[l.pack] && l.qty >= 1 && l.qty <= 10; }
+  function save() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} }
+  function addToCart(s) {
+    var ex = cart.find(function (l) { return l.formula === s.formula && l.pack === s.pack; });
+    if (ex) ex.qty = clamp(ex.qty + s.qty, 1, 10); else cart.push({ formula: s.formula, pack: s.pack, qty: s.qty });
+    save(); renderCart(true);
+  }
+  function subtotal() { return cart.reduce(function (a, l) { return a + PACKS[l.pack] * l.qty; }, 0); }
+  function count() { return cart.reduce(function (a, l) { return a + l.qty; }, 0); }
+  function lineHTML(l, i, editable) {
+    var f = FORMULAS[l.formula];
+    return '<div class="line"><img src="' + f.img + '" alt="" width="72" height="72" loading="lazy"><div><b>' + f.name + " · " + l.pack + " wipes</b><small>" + f.note + (editable ? "" : " · Qty " + l.qty) + "</small>" +
+      (editable ? '<div class="line__ctrl"><div class="stepper" role="group" aria-label="Quantity"><button type="button" data-i="' + i + '" data-d="-1" aria-label="Decrease">−</button><output>' + l.qty + '</output><button type="button" data-i="' + i + '" data-d="1" aria-label="Increase">+</button></div><button class="line__rm" data-rm="' + i + '">Remove</button></div>' : "") +
+      '</div><span class="line__price">' + gbp(PACKS[l.pack] * l.qty) + "</span></div>";
+  }
+  function renderCart(bump) {
+    var n = count(), b = $("#bagBtn");
+    $("#bagCount").textContent = n; b.classList.toggle("has", n > 0);
+    if (bump) { b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
+    var body = $("#bagLines");
+    if (!cart.length) {
+      body.innerHTML = '<div class="empty"><p>Your bag is empty.</p><a class="cta-ghost" href="#shop" data-close-bag>Build your pack</a></div>';
+      $("#bagFoot").hidden = true;
+    } else {
+      body.innerHTML = cart.map(function (l, i) { return lineHTML(l, i, true); }).join("");
+      $("#bagFoot").hidden = false;
+    }
+    var sub = subtotal();
+    $("#bagSubtotal").textContent = gbp(sub);
+    var left = FREE_SHIP_FROM - sub;
+    $("#shipMeterTxt").textContent = left > 0 ? "Add " + gbp(left) + " for free UK delivery" : "You've unlocked free UK delivery";
+    $("#shipMeterBar").style.transform = "scaleX(" + clamp(sub / FREE_SHIP_FROM, 0, 1) + ")";
+  }
+  $("#bagLines").addEventListener("click", function (e) {
+    var t = e.target;
+    if (t.dataset.d) { var l = cart[+t.dataset.i]; l.qty = clamp(l.qty + +t.dataset.d, 1, 10); save(); renderCart(); }
+    else if (t.dataset.rm) { cart.splice(+t.dataset.rm, 1); save(); renderCart(); }
+    else if (t.hasAttribute("data-close-bag")) closeBag();
+  });
+
+  /* drawer */
+  var bagOpen = false, lastFocus = null;
+  var drawer = $("#drawer"), scrim = $("#scrim");
+  function openBag() {
+    bagOpen = true; lastFocus = document.activeElement;
+    scrim.hidden = false; requestAnimationFrame(function () { scrim.classList.add("on"); drawer.classList.add("on"); });
+    drawer.setAttribute("aria-hidden", "false"); $("#bagBtn").setAttribute("aria-expanded", "true");
+    document.body.classList.add("lock"); if (lenis) lenis.stop();
+    setTimeout(function () { drawer.focus(); }, 50);
+  }
+  function closeBag() {
+    if (!bagOpen) return; bagOpen = false;
+    scrim.classList.remove("on"); drawer.classList.remove("on");
+    drawer.setAttribute("aria-hidden", "true"); $("#bagBtn").setAttribute("aria-expanded", "false");
+    setTimeout(function () { scrim.hidden = true; }, 450);
+    if ($("#checkout").hidden) { document.body.classList.remove("lock"); if (lenis) lenis.start(); }
+    if (lastFocus) lastFocus.focus();
+  }
+  $("#bagBtn").addEventListener("click", openBag);
+  scrim.addEventListener("click", closeBag);
+  $$("[data-close]").forEach(function (b) { b.addEventListener("click", closeBag); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (!$("#checkout").hidden) { if (step < 4) closeCheckout(); } else closeBag();
+  });
+
+  $("#addBtn").addEventListener("click", function () {
+    var s = sel(); addToCart(s);
+    $("#addMsg").textContent = "Added " + (s.qty > 1 ? s.qty + " × " : "") + s.pack + " " + FORMULAS[s.formula].name + " to your bag.";
+    toast("Added to bag");
+  });
+  $("#buyBtn").addEventListener("click", function () { addToCart(sel()); openCheckout(); });
+  $("#checkoutBtn").addEventListener("click", function () { openCheckout(); });
+
+  /* ---------- checkout ---------- */
+  var co = $("#checkout"), step = 1, details = {}, shipMethod = "standard", payMethod = null, placing = false;
+  var DKEY = "afterset.details.v1";
+  try { details = JSON.parse(sessionStorage.getItem(DKEY) || "{}"); } catch (e) { details = {}; }
+
+  function totals() {
+    var sub = subtotal();
+    var ship = shipMethod === "express" ? SHIPPING.express.price : (sub >= FREE_SHIP_FROM ? 0 : SHIPPING.standard.price);
+    return { sub: sub, ship: ship, total: sub + ship };
+  }
+  function renderSummary(lines, t) {
+    $("#sumLines").innerHTML = lines.map(function (l, i) { return lineHTML(l, i, false); }).join("");
+    $("#sumSub").textContent = gbp(t.sub);
+    $("#sumShip").textContent = t.ship === 0 ? "Free" : gbp(t.ship);
+    $("#sumTotal").textContent = gbp(t.total);
+    $("#sumTotalTop").textContent = gbp(t.total);
+  }
+  function goStep(n) {
+    step = n; co.dataset.step = n;
+    $$(".co__pane").forEach(function (p) { p.hidden = +p.dataset.pane !== n; });
+    $$("#coSteps li").forEach(function (li) { var s = +li.dataset.s; li.classList.toggle("on", s === n); li.classList.toggle("done", s < n); });
+    $("#coClose").hidden = n === 4;
+    co.scrollTo({ top: 0 });
+    if (n === 1) fillDetails();
+    if (n === 2) renderShip();
+    if (n === 3) renderPay();
+    if (n < 4) renderSummary(cart, totals());
+    var first = $('.co__pane[data-pane="' + n + '"] input, .co__pane[data-pane="' + n + '"] button');
+    if (first && n !== 4 && matchMedia("(hover:hover)").matches) setTimeout(function () { first.focus({ preventScroll: true }); }, 60);
+  }
+  function openCheckout() {
+    if (!cart.length) { toast("Your bag is empty"); return; }
+    if (bagOpen) { bagOpen = false; scrim.classList.remove("on"); drawer.classList.remove("on"); drawer.setAttribute("aria-hidden", "true"); setTimeout(function () { scrim.hidden = true; }, 450); }
+    co.hidden = false; co.classList.remove("closing");
+    document.body.classList.add("lock"); if (lenis) lenis.stop();
+    goStep(1);
+  }
+  function closeCheckout() {
+    co.classList.add("closing");
+    setTimeout(function () { co.hidden = true; co.classList.remove("closing"); document.body.classList.remove("lock"); if (lenis) lenis.start(); }, 520);
+  }
+  $("#coClose").addEventListener("click", closeCheckout);
+  $("#sumToggle").addEventListener("click", function () { var s = $(".co__sum"), o = !s.classList.contains("open"); s.classList.toggle("open", o); this.setAttribute("aria-expanded", o); });
+  $("#doneClose").addEventListener("click", function () {
+    if (history.replaceState) history.replaceState(null, "", location.pathname);
+    closeCheckout();
+  });
+  $$("[data-back]").forEach(function (b) { b.addEventListener("click", function () { goStep(+b.dataset.back); }); });
+
+  /* step 1: details */
+  var dForm = $("#paneDetails");
+  var RULES = {
+    email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? "" : "Enter a valid email address."; },
+    firstName: function (v) { return v ? "" : "Enter your first name."; },
+    lastName: function (v) { return v ? "" : "Enter your last name."; },
+    line1: function (v) { return v.length > 2 ? "" : "Enter your street address."; },
+    city: function (v) { return v ? "" : "Enter your town or city."; },
+    postcode: function (v) { return /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i.test(v) ? "" : "Enter a valid UK postcode."; }
+  };
+  function fillDetails() {
+    Object.keys(details).forEach(function (k) {
+      var el = dForm.elements[k]; if (!el) return;
+      if (el.type === "checkbox") el.checked = !!details[k]; else el.value = details[k];
+    });
+  }
+  function checkField(el) {
+    var rule = RULES[el.name]; if (!rule) return true;
+    var msg = rule(el.value.trim()), wrap = el.closest(".in");
+    wrap.classList.toggle("bad", !!msg); $("em", wrap).textContent = msg;
+    el.setAttribute("aria-invalid", msg ? "true" : "false");
+    return !msg;
+  }
+  $$("input", dForm).forEach(function (el) {
+    el.addEventListener("blur", function () { if (el.value) checkField(el); });
+    el.addEventListener("input", function () { if (el.closest(".in") && el.closest(".in").classList.contains("bad")) checkField(el); });
+  });
+  dForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var firstBad = null;
+    Object.keys(RULES).forEach(function (k) { var el = dForm.elements[k]; if (!checkField(el) && !firstBad) firstBad = el; });
+    if (firstBad) { firstBad.focus(); return; }
+    details = {};
+    ["email", "firstName", "lastName", "line1", "line2", "city", "postcode", "phone"].forEach(function (k) { details[k] = dForm.elements[k].value.trim(); });
+    details.postcode = details.postcode.toUpperCase().replace(/\s+/g, "").replace(/^(.+)(\d[A-Z]{2})$/, "$1 $2");
+    details.marketing = dForm.elements.marketing.checked;
+    try { sessionStorage.setItem(DKEY, JSON.stringify(details)); } catch (er) {}
+    goStep(2);
+  });
+
+  /* step 2: delivery */
+  function renderShip() {
+    var sub = subtotal();
+    $("#shipOpts").innerHTML = Object.keys(SHIPPING).map(function (k) {
+      var o = SHIPPING[k], price = k === "standard" && sub >= FREE_SHIP_FROM ? 0 : o.price;
+      return '<label class="radio"><input type="radio" name="ship" value="' + k + '"' + (k === shipMethod ? " checked" : "") + '><span><b>' + o.label + "</b><small>" + o.note + "</small></span><i>" + (price ? gbp(price) : "Free") + "</i></label>";
+    }).join("");
+    $("#shipTo").innerHTML = "<span>Ship to <b>" + esc(details.firstName + " " + details.lastName) + "</b>, " + esc([details.line1, details.line2, details.city, details.postcode].filter(Boolean).join(", ")) + '</span><button type="button" data-back="1">Change</button>';
+    $("#shipTo button").addEventListener("click", function () { goStep(1); });
+  }
+  $("#shipOpts").addEventListener("change", function (e) { shipMethod = e.target.value; renderSummary(cart, totals()); });
+  $("#paneDelivery").addEventListener("submit", function (e) { e.preventDefault(); goStep(3); });
+
+  /* step 3: payment */
+  var pForm = $("#panePayment");
+  function renderPay() {
+    var cardOpt = $("#payCardOpt"), cardIn = $("input[value=card]", cardOpt);
+    cardOpt.classList.toggle("off", !CONFIG.stripe);
+    cardIn.disabled = !CONFIG.stripe;
+    $("#payCardNote").textContent = CONFIG.stripe ? "Secure payment by Stripe. Apple Pay and Google Pay where available." : CONFIG.preview ? "Switches on when the live site connects to Stripe." : "Card payments open soon. Reserve now and we'll email a payment link.";
+    if (!payMethod || (payMethod === "card" && !CONFIG.stripe)) payMethod = CONFIG.stripe ? "card" : "reserve";
+    $('input[name=pay][value="' + payMethod + '"]', pForm).checked = true;
+    updatePlaceBtn();
+    $("#payErr").textContent = "";
+  }
+  function updatePlaceBtn() {
+    var t = totals();
+    $("#placeTxt").textContent = payMethod === "card" ? "Pay " + gbp(t.total) + " securely" : "Reserve pre-order · £0 today";
+  }
+  $("#payOpts").addEventListener("change", function (e) { payMethod = e.target.value; updatePlaceBtn(); });
+  pForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (placing) return;
+    var terms = pForm.elements.terms;
+    terms.closest(".check").classList.toggle("bad", !terms.checked);
+    if (!terms.checked) { $("#payErr").textContent = "Please confirm you understand the pre-order terms."; terms.focus(); return; }
+    placeOrder();
+  });
+  function placeOrder() {
+    placing = true;
+    var btn = $("#placeBtn"), txt = $("#placeTxt"), prev = txt.textContent;
+    btn.disabled = true; txt.innerHTML = '<span class="spin" aria-hidden="true"></span> Placing order';
+    $("#payErr").textContent = "";
+    var req = CONFIG.preview ? previewOrder() : fetch("/api/orders", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ items: cart, customer: details, shipping: shipMethod, payment: payMethod })
+    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Something went wrong."); return j; }); });
+    req
+      .then(function (o) {
+        try { localStorage.setItem("afterset.lastOrder", JSON.stringify({ id: o.id, token: o.token })); } catch (e) {}
+        if (o.checkoutUrl) { location.href = o.checkoutUrl; return; }
+        cart = []; save(); renderCart();
+        showDone(o);
+      })
+      .catch(function (err) {
+        $("#payErr").textContent = err.message || "We couldn't place your order. Please try again.";
+      })
+      .finally(function () { placing = false; btn.disabled = false; txt.textContent = prev; });
+  }
+
+  /* preview mode: no server behind the page (static preview link). Mirrors the server's pricing. */
+  function previewOrder() {
+    return new Promise(function (res) {
+      setTimeout(function () {
+        var t = totals(), A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", id = "AFT-";
+        for (var i = 0; i < 6; i++) id += A[Math.floor(Math.random() * A.length)];
+        res({ id: id, token: "preview", status: "reserved", payment: "reserve", shipping: shipMethod,
+          items: cart.map(function (l) { return { formula: l.formula, pack: l.pack, qty: l.qty }; }),
+          subtotal: t.sub, shippingCost: t.ship, total: t.total, email: details.email, firstName: details.firstName, checkoutUrl: null });
+      }, 900);
+    });
+  }
+
+  /* step 4: confirmation */
+  function showDone(o) {
+    co.hidden = false; document.body.classList.add("lock"); if (lenis) lenis.stop();
+    var paid = o.status === "paid";
+    $("#doneKicker").textContent = paid ? "Payment received" : o.status === "payment_pending" ? "Payment processing" : "Pre-order reserved";
+    $("#doneTitle").textContent = "You're in the first batch.";
+    $("#doneId").textContent = o.id;
+    $("#doneStatus").textContent = paid ? "Paid " + gbp(o.total) : o.status === "payment_pending" ? "Confirming payment" : "£0 paid today";
+    $("#doneEmail").textContent = o.email;
+    $("#doneMsg").textContent = paid
+      ? "Thanks, " + o.firstName + ". Your payment went through and your pack is reserved."
+      : o.status === "payment_pending"
+        ? "Thanks, " + o.firstName + ". We're confirming your payment with the bank. Refresh in a moment if this doesn't update."
+        : "Thanks, " + o.firstName + ". Your pack is reserved. We'll email a secure payment link for " + gbp(o.total) + " before it ships.";
+    $("#doneNext2").textContent = paid ? "We email you when your batch is packed" : "We email your payment link before dispatch";
+    renderSummary(o.items, { sub: o.subtotal, ship: o.shippingCost, total: o.total });
+    goStep(4);
+  }
+  function handleReturn() {
+    var q = new URLSearchParams(location.search), id = q.get("order"), token = q.get("t");
+    if (!id || !token) {
+      if (q.get("checkout") === "cancelled") { toast("Payment cancelled. Your bag is saved."); history.replaceState && history.replaceState(null, "", location.pathname); }
+      return;
+    }
+    fetch("/api/orders/" + encodeURIComponent(id) + "?t=" + encodeURIComponent(token)).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (o) { if (o.status === "paid" || o.status === "payment_pending") { cart = []; save(); renderCart(); } showDone(o); })
+      .catch(function () { toast("We couldn't find that order."); });
+  }
+
+  function esc(s) { return String(s || "").replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  /* ---------- config ---------- */
+  function applyShip() { $$("[data-ship]").forEach(function (e) { e.textContent = CONFIG.shipWindow; }); }
+  fetch("/api/config").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (c) { CONFIG = Object.assign(CONFIG, c); applyShip(); if (!co.hidden && step === 3) renderPay(); })
+    .catch(function () { CONFIG.preview = true; CONFIG.stripe = false; applyShip(); var n = $("#previewNote"); if (n) n.hidden = false; });
+  applyShip();
+
+  /* ---------- boot ---------- */
+  renderCart(); updateShop(); loadFilm(); initReveals();
+  runLoader(function () {
+    doc.classList.add("ready");
+    initLenis();
+    requestAnimationFrame(loop);
+    handleReturn();
+  });
+})();

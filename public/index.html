@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Afterset · XL body wipes for after the gym · Pre-order</title>
+<meta name="claude:search" content="Pre-order website for Afterset XL post-gym body wipes. Scroll plays a dark product film, then you pick a formula and pack size, add to bag and go through a four-step checkout. Black and mist-blue sportswear aesthetic with bold italic condensed type. E-commerce landing page and checkout prototype.">
+<meta name="description" content="Afterset XL body wipes. Shower-fresh in 30 seconds after training. Individually wrapped, 30 × 40 cm, alcohol free. Pre-order the first batch.">
+<meta name="theme-color" content="#0b0b0c">
+<meta property="og:title" content="Afterset · Shower-fresh in 30 seconds">
+<meta property="og:description" content="XL post-workout body wipes. Pre-order the first batch.">
+<meta property="og:image" content="/assets/hero-pouch.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b0c'/%3E%3Cpath d='M20 46 30 18h4l10 28h-5l-2.4-7H27.4L25 46zm8.8-11h6.4L32 25.6z' fill='%23a8d8ea'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Jost:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="/assets/film-poster.webp">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__mark">AFTERSET</div>
+  <div class="loader__count"><span id="loadNum">00</span><i>/30</i></div>
+  <div class="loader__bar"><i id="loadBar"></i></div>
+</div>
+
+<header class="nav" id="nav">
+  <a class="nav__brand" href="#top" aria-label="Afterset home">Afterset</a>
+  <nav class="nav__links" aria-label="Sections">
+    <a href="#formula">Formula</a><a href="#how">How it works</a><a href="#ingredients">Ingredients</a><a href="#faq">FAQ</a>
+  </nav>
+  <div class="nav__right">
+    <a class="nav__shop" href="#shop">Pre-order</a>
+    <button class="bagbtn" id="bagBtn" aria-label="Open bag" aria-controls="drawer" aria-expanded="false">
+      <span>Bag</span><b id="bagCount">0</b>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+<!-- 01 HERO / FILM -->
+<section class="film" id="top" aria-label="Afterset film">
+  <div class="film__stage">
+    <video class="film__video" id="film" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" poster="/assets/film-poster.webp"
+      data-src="/assets/film.mp4" data-src-mobile="/assets/film-mobile.mp4" data-poster-mobile="/assets/film-poster-mobile.webp"></video>
+    <div class="film__shade" aria-hidden="true"></div>
+
+    <article class="chap is-on" data-from="0" data-to=".34">
+      <p class="chap__kicker">XL body wipes · Pre-order</p>
+      <h1 class="display"><span class="ln"><span>Shower-fresh</span></span><span class="ln"><span>in 30 seconds.</span></span></h1>
+      <a class="cta-solid" href="#shop"><span>Choose your pack</span><i aria-hidden="true">→</i></a>
+    </article>
+    <div class="film__hud" aria-hidden="true">
+      <span class="tc"><b id="tc">00</b> / 30 SEC</span>
+      <span class="hud__bar"><i id="hudBar"></i></span>
+      <span class="hud__hint">Scroll</span>
+    </div>
+  </div>
+</section>
+
+<!-- 02 STATEMENT -->
+<section class="statement" aria-label="Why Afterset">
+  <p class="statement__text" data-split>Built for the gap between the last rep and the rest of your day. No queue for the shower. No damp towel in your bag. Just thirty seconds and you're back.</p>
+  <dl class="stats">
+    <div><dt>Size</dt><dd><b data-count="30">30</b>×<b data-count="40">40</b><small>cm</small></dd></div>
+    <div><dt>Per pouch</dt><dd><b data-count="10">10</b><small>sealed</small></dd></div>
+    <div><dt>Alcohol</dt><dd><b data-count="0">0</b><small>%</small></dd></div>
+    <div><dt>Reset</dt><dd><b data-count="30">30</b><small>sec</small></dd></div>
+  </dl>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="marquee__track">
+  <span>Individually wrapped</span><i></i><span class="o">Alcohol free</span><i></i><span>Paraben free</span><i></i><span class="o">Dermatologically tested</span><i></i><span>30 × 40 cm</span><i></i>
+</div></div>
+
+<!-- 03 FORMULA -->
+<section class="formula" id="formula" aria-labelledby="formulaTitle">
+  <div class="formula__media">
+    <div class="frame frame--tall reveal-img"><img src="/assets/sachets-front.webp" alt="Afterset Antibacterial and Gentle body wipe sachets standing on stone" width="1000" height="914" loading="lazy" decoding="async"></div>
+  </div>
+  <div class="formula__copy">
+    <p class="eyebrow">Two formulas</p>
+    <h2 class="display display--m" id="formulaTitle">Pick your<br>formula.</h2>
+    <div class="ftabs" role="tablist" aria-label="Formula">
+      <button role="tab" aria-selected="true" aria-controls="fp-anti" id="ft-anti" data-formula="antibacterial">Antibacterial</button>
+      <button role="tab" aria-selected="false" aria-controls="fp-gentle" id="ft-gentle" data-formula="gentle" tabindex="-1">Gentle</button>
+      <span class="ftabs__pill" aria-hidden="true"></span>
+    </div>
+    <div class="fpanel" role="tabpanel" id="fp-anti" aria-labelledby="ft-anti">
+      <p class="fpanel__tag">Cleaner. Fresher. Longer.</p>
+      <p>With salicylic acid. Helps reduce bacteria and control odour after heavy sessions.</p>
+      <ul class="ticks"><li>Salicylic acid</li><li>Odour control</li><li>Fresh, clean finish</li></ul>
+      <button class="cta-line" data-quick="antibacterial">Pre-order Antibacterial · from £9</button>
+    </div>
+    <div class="fpanel" role="tabpanel" id="fp-gentle" aria-labelledby="ft-gentle" hidden>
+      <p class="fpanel__tag">Cleanse. Care. Refresh.</p>
+      <p>With aloe vera and chamomile extract. Soothes and nourishes the skin, gentle enough for every day.</p>
+      <ul class="ticks"><li>Aloe vera</li><li>Chamomile extract</li><li>Soothing finish</li></ul>
+      <button class="cta-line" data-quick="gentle">Pre-order Gentle · from £9</button>
+    </div>
+    <details class="back">
+      <summary>Read the back of the pack</summary>
+      <img src="/assets/sachets-back.webp" alt="Back of both sachets showing the full ingredients list" width="1000" height="666" loading="lazy" decoding="async">
+    </details>
+  </div>
+</section>
+
+<!-- 04 HOW -->
+<section class="how" id="how" aria-labelledby="howTitle">
+  <div class="how__head">
+    <h2 class="display display--m" id="howTitle">No queue.<br>No towel.</h2>
+    <p class="how__note">A quick reset for when a shower has to wait. It isn't a replacement for a full shower.</p>
+  </div>
+  <ol class="steps">
+    <li class="step"><figure class="frame reveal-img"><img src="/assets/step-tear.webp" alt="Hands tearing open a black Afterset sachet" width="690" height="790" loading="lazy" decoding="async"></figure>
+      <div class="step__meta"><span class="mono">00–10 SEC</span><h3>Tear</h3><p>Tear the sachet open and pull out your wipe.</p></div></li>
+    <li class="step"><figure class="frame reveal-img"><img src="/assets/step-unfold.webp" alt="A large white wipe unfolded, with droplets on its surface" width="690" height="790" loading="lazy" decoding="async"></figure>
+      <div class="step__meta"><span class="mono">10–20 SEC</span><h3>Unfold &amp; wipe</h3><p>30 × 40 cm covers chest, back, arms and legs.</p></div></li>
+    <li class="step"><figure class="frame reveal-img"><img src="/assets/step-go.webp" alt="A man wiping the back of his neck after training" width="690" height="790" loading="lazy" decoding="async"></figure>
+      <div class="step__meta"><span class="mono">20–30 SEC</span><h3>Go</h3><p>Walk out fresh. Work, date or drive.</p></div></li>
+  </ol>
+</section>
+
+<!-- 05 INGREDIENTS -->
+<section class="ingr" id="ingredients" aria-labelledby="ingrTitle">
+  <p class="eyebrow">What it does for your skin</p>
+  <h2 class="sr-only" id="ingrTitle">What it does</h2>
+  <ul class="ingr__list">
+    <li><span class="ingr__name">Soothes</span><span class="ingr__does">Aloe vera</span></li>
+    <li><span class="ingr__name">Calms</span><span class="ingr__does">Chamomile extract</span></li>
+    <li><span class="ingr__name">Conditions</span><span class="ingr__does">Oat kernel extract</span></li>
+    <li><span class="ingr__name">Hydrates</span><span class="ingr__does">Panthenol</span></li>
+    <li><span class="ingr__name">Locks in moisture</span><span class="ingr__does">Sodium hyaluronate</span></li>
+    <li><span class="ingr__name">Lifts sweat</span><span class="ingr__does">Decyl glucoside, a gentle cleanser</span></li>
+  </ul>
+</section>
+
+<!-- 06 SHOP -->
+<section class="shop" id="shop" aria-labelledby="shopTitle">
+  <div class="shop__media">
+    <div class="shop__sticky">
+      <div class="frame reveal-img"><img id="shopImg" src="/assets/pouches.webp" alt="Afterset Antibacterial and Gentle pouches of body wipes" width="1000" height="666" loading="lazy" decoding="async"></div>
+      <ul class="shop__trust">
+        <li><b>Pay nothing until we ship</b> or pay now by card, your choice.</li>
+        <li><b>Cancel any time</b> before your pack leaves us.</li>
+        <li><b>Free UK delivery</b> on orders over £30.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="shop__form">
+    <p class="eyebrow">Pre-order · First batch ships <span data-ship></span></p>
+    <h2 class="display display--m" id="shopTitle">Build your<br>pack.</h2>
+
+    <fieldset class="field">
+      <legend>Formula</legend>
+      <div class="seg" id="segFormula">
+        <label><input type="radio" name="formula" value="antibacterial" checked><span><b>Antibacterial</b><small>Salicylic acid</small></span></label>
+        <label><input type="radio" name="formula" value="gentle"><span><b>Gentle</b><small>Aloe and chamomile</small></span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend>Pack size</legend>
+      <div class="packs" id="packs">
+        <label><input type="radio" name="pack" value="10" checked><span><b>10</b><small>wipes<span class="pk-p"> · 1 pouch</span></small><em>£9</em><i>£0.90 a wipe</i></span></label>
+        <label><input type="radio" name="pack" value="20"><span><b>20</b><small>wipes<span class="pk-p"> · 2 pouches</span></small><em>£16</em><i>£0.80 a wipe</i><u>Save 11%</u></span></label>
+        <label><input type="radio" name="pack" value="50"><span><b>50</b><small>wipes<span class="pk-p"> · 5 pouches</span></small><em>£35</em><i>£0.70 a wipe</i><u>Best value</u></span></label>
+      </div>
+    </fieldset>
+
+    <div class="field field--row">
+      <span class="field__label" id="qtyLabel">Quantity</span>
+      <div class="stepper" role="group" aria-labelledby="qtyLabel">
+        <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
+        <output id="qty" aria-live="polite">1</output>
+        <button type="button" data-step="1" aria-label="Increase quantity">+</button>
+      </div>
+    </div>
+
+    <div class="shop__total">
+      <span id="shopSummary">10 Antibacterial wipes</span>
+      <strong id="shopPrice">£9.00</strong>
+    </div>
+    <div class="shop__actions">
+      <button class="cta-solid cta-solid--wide" id="addBtn"><span>Add to bag</span><i aria-hidden="true">+</i></button>
+      <button class="cta-ghost" id="buyBtn">Pre-order now</button>
+    </div>
+    <p class="shop__fine" id="addMsg" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- 07 FAQ -->
+<section class="faq" id="faq" aria-labelledby="faqTitle">
+  <h2 class="display display--m" id="faqTitle">Questions.</h2>
+  <div class="faq__list">
+    <details><summary>When will my pre-order ship?</summary><p>The first batch ships <span data-ship></span>. We'll email you when your pack is on its way, with tracking.</p></details>
+    <details><summary>When am I charged, and can I cancel?</summary><p>You choose at checkout: pay now by card, or reserve with nothing to pay today and we'll email a secure payment link before your pack ships. You can cancel any time before dispatch for a full refund.</p></details>
+    <details><summary>Which formula should I choose?</summary><p>Antibacterial has salicylic acid and helps reduce bacteria and control odour. Gentle has aloe vera and chamomile extract and soothes and nourishes the skin. Both are 30 × 40 cm and individually wrapped, 10 to a pouch.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot__top">
+    <p class="foot__line">Last rep.<br>First impression.</p>
+    <a class="cta-solid" href="#shop"><span>Pre-order now</span><i aria-hidden="true">→</i></a>
+  </div>
+  <div class="foot__cols">
+    <div><h4>Shop</h4><a href="#shop" data-quick-link="antibacterial">Antibacterial</a><a href="#shop" data-quick-link="gentle">Gentle</a><a href="#shop">Pre-order</a></div>
+    <div><h4>Learn</h4><a href="#how">How it works</a><a href="#ingredients">Ingredients</a><a href="#faq">FAQ</a></div>
+    <div><h4>Every wipe</h4><span>30 × 40 cm</span><span>Individually wrapped</span><span>Alcohol and paraben free</span></div>
+  </div>
+  <div class="foot__fine"><span>© 2026 Afterset</span><span>Secure checkout · UK delivery</span></div>
+  <div class="foot__giant" aria-hidden="true">afterset</div>
+</footer>
+
+<a class="fab" id="fab" href="#shop">Pre-order · from £9</a>
+
+<!-- BAG DRAWER -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Your bag" aria-hidden="true" tabindex="-1">
+  <div class="drawer__head"><h2>Your bag</h2><button class="x" data-close aria-label="Close bag">×</button></div>
+  <div class="drawer__body" id="bagLines"></div>
+  <div class="drawer__foot" id="bagFoot">
+    <div class="ship-meter" id="shipMeter"><span id="shipMeterTxt"></span><i><u id="shipMeterBar"></u></i></div>
+    <div class="row"><span>Subtotal</span><b id="bagSubtotal">£0.00</b></div>
+    <button class="cta-solid cta-solid--wide" id="checkoutBtn"><span>Checkout</span><i aria-hidden="true">→</i></button>
+    <p class="fine">Pay now or pay when it ships. Choose at checkout.</p>
+  </div>
+</aside>
+
+<!-- CHECKOUT -->
+<div class="co" id="checkout" role="dialog" aria-modal="true" aria-labelledby="coTitle" hidden>
+  <div class="co__bar">
+    <span class="nav__brand">Afterset</span>
+    <ol class="co__steps" id="coSteps">
+      <li data-s="1">Details</li><li data-s="2">Delivery</li><li data-s="3">Payment</li><li data-s="4">Confirmed</li>
+    </ol>
+    <button class="x" id="coClose" aria-label="Close checkout">×</button>
+  </div>
+  <div class="co__grid">
+    <div class="co__main">
+      <h2 class="sr-only" id="coTitle">Checkout</h2>
+
+      <form class="co__pane" id="paneDetails" data-pane="1" novalidate>
+        <h3 class="co__h">Your details</h3>
+        <div class="grid2">
+          <label class="in in--full"><span>Email</span><input name="email" type="email" autocomplete="email" required><em></em></label>
+          <label class="in"><span>First name</span><input name="firstName" autocomplete="given-name" required><em></em></label>
+          <label class="in"><span>Last name</span><input name="lastName" autocomplete="family-name" required><em></em></label>
+          <label class="in in--full"><span>Address</span><input name="line1" autocomplete="address-line1" required><em></em></label>
+          <label class="in in--full"><span>Flat, suite (optional)</span><input name="line2" autocomplete="address-line2"></label>
+          <label class="in"><span>Town or city</span><input name="city" autocomplete="address-level2" required><em></em></label>
+          <label class="in"><span>Postcode</span><input name="postcode" autocomplete="postal-code" required><em></em></label>
+          <label class="in in--full"><span>Phone (optional, for delivery updates)</span><input name="phone" type="tel" autocomplete="tel"></label>
+        </div>
+        <label class="check"><input type="checkbox" name="marketing"><span>Email me training tips and launch news. No spam.</span></label>
+        <p class="fine">We deliver to UK addresses for the first batch.</p>
+        <div class="co__nav"><span></span><button class="cta-solid" type="submit"><span>Continue to delivery</span><i aria-hidden="true">→</i></button></div>
+      </form>
+
+      <form class="co__pane" id="paneDelivery" data-pane="2" hidden>
+        <h3 class="co__h">Delivery</h3>
+        <div class="radios" id="shipOpts"></div>
+        <div class="co__review" id="shipTo"></div>
+        <div class="co__nav"><button type="button" class="cta-back" data-back="1">← Details</button><button class="cta-solid" type="submit"><span>Continue to payment</span><i aria-hidden="true">→</i></button></div>
+      </form>
+
+      <form class="co__pane" id="panePayment" data-pane="3" hidden novalidate>
+        <h3 class="co__h">Payment</h3>
+        <div class="radios" id="payOpts">
+          <label class="radio" id="payCardOpt"><input type="radio" name="pay" value="card"><span><b>Pay now by card</b><small id="payCardNote">Secure payment by Stripe. Apple Pay and Google Pay where available.</small></span><i class="cards" aria-hidden="true">VISA · MC · AMEX</i></label>
+          <label class="radio"><input type="radio" name="pay" value="reserve"><span><b>Reserve now, pay when it ships</b><small>Nothing to pay today. We email a secure payment link before dispatch.</small></span><i aria-hidden="true">£0 today</i></label>
+        </div>
+        <label class="check"><input type="checkbox" name="terms" required><span>I understand this is a pre-order for the first batch, shipping <span data-ship></span>, and I can cancel any time before dispatch.</span></label>
+        <p class="fine" id="previewNote" hidden>Preview link: orders placed here are not saved or charged.</p>
+        <p class="err" id="payErr" role="alert"></p>
+        <div class="co__nav"><button type="button" class="cta-back" data-back="2">← Delivery</button><button class="cta-solid" type="submit" id="placeBtn"><span id="placeTxt">Place pre-order</span><i aria-hidden="true">→</i></button></div>
+      </form>
+
+      <section class="co__pane co__done" id="paneDone" data-pane="4" hidden aria-live="polite">
+        <div class="done__tick" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div>
+        <p class="eyebrow" id="doneKicker">Pre-order confirmed</p>
+        <h3 class="display display--s" id="doneTitle">You're in the first batch.</h3>
+        <p class="done__meta">Order <b id="doneId"></b> · <span id="doneStatus"></span></p>
+        <p id="doneMsg"></p>
+        <ol class="done__next">
+          <li><b>Now</b><span>Confirmation sent to <i id="doneEmail"></i></span></li>
+          <li><b>Before dispatch</b><span id="doneNext2">We email you when your batch is packed</span></li>
+          <li><b><span data-ship></span></b><span>Your pack ships with tracking</span></li>
+        </ol>
+        <button class="cta-ghost" id="doneClose">Back to Afterset</button>
+      </section>
+    </div>
+
+    <aside class="co__sum" aria-label="Order summary">
+      <h3 class="co__h">Summary</h3>
+      <button type="button" class="co__sumtoggle" id="sumToggle" aria-expanded="false" aria-controls="sumBody"><span>Order summary</span><b id="sumTotalTop"></b></button>
+      <div class="co__sumbody" id="sumBody">
+      <div id="sumLines"></div>
+      <div class="row"><span>Subtotal</span><b id="sumSub"></b></div>
+      <div class="row"><span>Delivery</span><b id="sumShip"></b></div>
+      <div class="row row--total"><span>Total</span><b id="sumTotal"></b></div>
+      <p class="fine">All prices in GBP.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/lenis.min.js" defer></script>
+<script src="/app.js" defer></script>
+</body>
+</html>
