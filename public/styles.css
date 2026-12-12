@@ -937,3 +937,6 @@ html.film-lock,html.film-lock body{overflow:hidden;overscroll-behavior:none;touc
   .inside__head .eyebrow{margin-bottom:12px}
   .inside__head .display{font-size:34px!important;line-height:1.12;letter-spacing:.01em}
 }
+
+/* banner now opens the statement, straight after the hero */
+@media(max-width:820px){.statement{padding:64px var(--pad) 64px!important}}
