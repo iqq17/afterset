@@ -96,19 +96,16 @@
     if (reduce) return; // keep the poster only
     autoplay = true;
     var play = function () { var q = film.play(); if (q && q.catch) q.catch(function () {}); };
-    if (mobile.matches) {
-      // Phones: headline first over a dimmed still; the first scroll fades it and the film plays in full.
-      filmSec.classList.add("intro");
-      var start = function () {
-        if (!filmSec.classList.contains("intro") || scrollY < 6) return;
-        filmSec.classList.remove("intro");
-        if (film.readyState > 1) play(); else film.addEventListener("loadeddata", play, { once: true });
-      };
-      addEventListener("scroll", start, { passive: true });
-      addEventListener("touchmove", function () { setTimeout(start, 60); }, { passive: true });
-    } else {
-      film.addEventListener("loadeddata", function () { setTimeout(play, 450); }, { once: true });
-    }
+    // Headline first over a dimmed still; the first scroll fades it and the film plays in full (phone and desktop).
+    filmSec.classList.add("intro");
+    var start = function () {
+      if (!filmSec.classList.contains("intro") || scrollY < 6) return;
+      filmSec.classList.remove("intro");
+      if (film.readyState > 1) play(); else film.addEventListener("loadeddata", play, { once: true });
+    };
+    addEventListener("scroll", start, { passive: true });
+    addEventListener("wheel", function (e) { if (e.deltaY > 0) setTimeout(start, 60); }, { passive: true });
+    addEventListener("touchmove", function () { setTimeout(start, 60); }, { passive: true });
     fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
       film.src = URL.createObjectURL(b); blobbed = true;
     }).catch(function () { film.src = src; });
@@ -133,7 +130,7 @@
     var f = d ? film.currentTime / d : 0;
     var idx = -1;
     if (reduce || !autoplay) idx = 0;
-    else if (mobile.matches ? filmSec.classList.contains("intro") : (f < 0.16 || f > 0.9)) idx = 0; // headline on the calm opening and the closing wipe; it fades the moment the burst starts
+    else if (filmSec.classList.contains("intro") || (!mobile.matches && f > 0.9)) idx = 0; // headline on the calm opening and the closing wipe; it fades the moment the burst starts
     filmSec.classList.toggle("is-end", f > 0.9);
     if (idx !== lastChap) {
       lastChap = idx;
