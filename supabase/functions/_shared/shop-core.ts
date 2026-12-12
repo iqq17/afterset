@@ -138,7 +138,7 @@ export async function createOrder(store: OrderStore, env: Env, origin: string, b
       q.set(`line_items[${i}][price_data][currency]`, "gbp");
       q.set(`line_items[${i}][price_data][unit_amount]`, String(PACKS[l.pack]));
       q.set(`line_items[${i}][price_data][product_data][name]`, `Afterset ${FORMULAS[l.formula].name} body wipes, ${l.pack} pack`);
-      q.set(`line_items[${i}][price_data][product_data][description]`, `Pre-order. ${l.pack} individually wrapped XL wipes, 30 x 40 cm.`);
+      q.set(`line_items[${i}][price_data][product_data][description]`, `Pre-order. ${l.pack} individually wrapped XL wipes, 30 x 30 cm.`);
     });
     if (order.shippingCost > 0) {
       const i = order.items.length;
