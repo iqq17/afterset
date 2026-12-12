@@ -88,15 +88,27 @@
   /* ---------- film scrub ---------- */
   var filmSec = $(".film"), chaps = $$(".chap"), tc = $("#tc"), hudBar = $("#hudBar");
   var cur = 0, filmP = 0, lastT = -1, blobbed = false, autoplay = false;
-  // Both sizes: the film plays by itself once and holds on the wipe. Scrolling nudges it along (never backwards).
+  // Both sizes: the film plays through in full by itself and holds on the wipe. Scroll only adds parallax.
   function loadFilm() {
     if (!film) return;
     var src = mobile.matches ? film.dataset.srcMobile : film.dataset.src;
     if (mobile.matches && film.dataset.posterMobile) film.poster = film.dataset.posterMobile;
     if (reduce) return; // keep the poster only
     autoplay = true;
-    var go = function () { setTimeout(function () { var q = film.play(); if (q && q.catch) q.catch(function () {}); }, mobile.matches ? 150 : 450); };
-    film.addEventListener("loadeddata", go, { once: true });
+    var play = function () { var q = film.play(); if (q && q.catch) q.catch(function () {}); };
+    if (mobile.matches) {
+      // Phones: headline first over a dimmed still; the first scroll fades it and the film plays in full.
+      filmSec.classList.add("intro");
+      var start = function () {
+        if (!filmSec.classList.contains("intro") || scrollY < 6) return;
+        filmSec.classList.remove("intro");
+        if (film.readyState > 1) play(); else film.addEventListener("loadeddata", play, { once: true });
+      };
+      addEventListener("scroll", start, { passive: true });
+      addEventListener("touchmove", function () { setTimeout(start, 60); }, { passive: true });
+    } else {
+      film.addEventListener("loadeddata", function () { setTimeout(play, 450); }, { once: true });
+    }
     fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
       film.src = URL.createObjectURL(b); blobbed = true;
     }).catch(function () { film.src = src; });
@@ -113,20 +125,15 @@
     // scroll position through the hero, 0..1 (desktop: sticky stage; phone: hero leaving the screen)
     var p = mobile.matches ? clamp(scrollY / Math.max(1, filmSec.offsetHeight * 0.7), 0, 1) : progress(filmSec);
     filmP = p;
+    // hero scroll progress drives a gentle parallax / dim (desktop: the sticky stage; phone: the hero leaving)
+    var hp = p;
+    filmSec.style.setProperty("--hp", hp.toFixed(4));
     cur += (p - cur) * (reduce ? 1 : 0.12);
     if (Math.abs(p - cur) < 0.0005) cur = p;
-    if (autoplay && d && film.readyState > 1) {
-      var want = cur * (d - 0.04);
-      if (want > film.currentTime + 0.12) {
-        // subtle scrub: scrolling moves the film ahead of its own playback
-        try { film.currentTime = want; } catch (e) {}
-        if (film.paused && !film.ended && want < d - 0.05) { var q = film.play(); if (q && q.catch) q.catch(function () {}); }
-      }
-    }
     var f = d ? film.currentTime / d : 0;
     var idx = -1;
-    if (mobile.matches || reduce || !autoplay) idx = 0;
-    else if (f < 0.16 || f > 0.9) idx = 0; // headline on the calm opening and on the closing wipe, not over the burst
+    if (reduce || !autoplay) idx = 0;
+    else if (mobile.matches ? filmSec.classList.contains("intro") : (f < 0.16 || f > 0.9)) idx = 0; // headline on the calm opening and the closing wipe; it fades the moment the burst starts
     filmSec.classList.toggle("is-end", f > 0.9);
     if (idx !== lastChap) {
       lastChap = idx;
