@@ -846,3 +846,6 @@ html.film-lock,html.film-lock body{overflow:hidden;overscroll-behavior:none;touc
 }
 .foot--one .foot__giant{line-height:.86;margin-bottom:-1.2vw;padding-bottom:0}@media(max-width:820px){.foot--one .foot__giant{margin-bottom:-1.5vw}}
 @media(max-width:820px){.foot__links{gap:6px;flex-wrap:nowrap}.foot__links a{font-size:12px;padding:8px 11px;white-space:nowrap}}
+
+/* footer wordmark spans the full page width (font size fitted in JS) */
+.foot--one .foot__giant{display:block;width:auto;margin-left:calc(-1 * var(--pad));margin-right:calc(-1 * var(--pad));text-align:center;white-space:nowrap;letter-spacing:-.055em}

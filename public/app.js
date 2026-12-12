@@ -168,6 +168,17 @@
 
   /* ---------- footer wordmark fills slowly as you reach the bottom ---------- */
   var giant = $(".foot__giant");
+  // fit the wordmark edge to edge
+  function fitGiant() {
+    if (!giant) return;
+    giant.style.fontSize = "100px";
+    var w = giant.scrollWidth, avail = document.documentElement.clientWidth;
+    var span = document.createElement("span"); span.textContent = giant.textContent; span.style.cssText = "display:inline-block;white-space:nowrap;letter-spacing:inherit;font:inherit";
+    giant.textContent = ""; giant.appendChild(span); var tw = span.getBoundingClientRect().width; giant.textContent = span.textContent;
+    if (tw > 0) giant.style.fontSize = (100 * avail * 0.93 / tw).toFixed(2) + "px";
+  }
+  fitGiant(); addEventListener("resize", fitGiant);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitGiant);
   if (giant) {
     var gFill = 0, gOn = false, gRaf = 0;
     var gTarget = function () {
