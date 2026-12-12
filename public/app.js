@@ -89,9 +89,10 @@
     if (mobile.matches && film.dataset.posterMobile) film.poster = film.dataset.posterMobile;
     if (reduce) return; // keep the poster only
     // Blob-backed source makes reverse seeking instant.
-    fetch(src).then(function (r) { return r.blob(); }).then(function (b) {
+    fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
       film.src = URL.createObjectURL(b); blobbed = true;
     }).catch(function () { film.src = src; });
+    film.addEventListener("error", function () { if (blobbed) { blobbed = false; film.src = src; } });
     film.addEventListener("loadeddata", function () {
       var q = film.play(); if (q && q.then) q.then(function () { film.pause(); lastT = -1; }).catch(function () {});
     }, { once: true });
