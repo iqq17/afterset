@@ -113,14 +113,14 @@
       removeEventListener("touchmove", stopTouch);
       if (lenis) lenis.start();
     };
-    var lockFilm = function () {
-      if (locked || film.ended) return; locked = true;
-      document.documentElement.classList.add("film-lock");
-      addEventListener("touchmove", stopTouch, { passive: false });
-      if (lenis) lenis.stop();
-      unlockT = setTimeout(unlock, 6500); // safety net
-    };
+    var lockFilm = function () {}; // no scroll freeze: it made the page feel stuck on phones
     film.addEventListener("ended", unlock);
+    var retry = function () {
+      if (filmSec.classList.contains("intro") || !film.paused || film.ended) return;
+      var q = film.play(); if (q && q.then) q.then(function () { scrub = false; }).catch(function () {});
+    };
+    addEventListener("touchend", retry, { passive: true });
+    addEventListener("click", retry, { passive: true });
     film.addEventListener("timeupdate", function () { if (film.duration && film.currentTime > film.duration - 0.12) unlock(); });
     play = (function (orig) {
       return function () {
@@ -149,10 +149,10 @@
     filmP = p;
     // hero scroll progress drives a gentle parallax / dim (desktop: the sticky stage; phone: the hero leaving)
     var hp = p;
-    filmSec.style.setProperty("--hp", hp.toFixed(4));
+    if (!mobile.matches) filmSec.style.setProperty("--hp", hp.toFixed(4));
     cur += (p - cur) * (reduce ? 1 : 0.12);
     if (Math.abs(p - cur) < 0.0005) cur = p;
-    if (scrub && d && Math.abs(film.currentTime - cur * d) > 0.04) film.currentTime = Math.min(d - 0.05, cur * d);
+    if (scrub && film.paused && d && Math.abs(film.currentTime - cur * d) > 0.04) film.currentTime = Math.min(d - 0.05, cur * d);
     var f = d ? film.currentTime / d : 0;
     var idx = -1;
     if (reduce || !autoplay) idx = 0;
