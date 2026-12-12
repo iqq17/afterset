@@ -139,6 +139,28 @@
     hudBar.style.transform = "scaleX(" + cur.toFixed(4) + ")";
   }
 
+  /* ---------- footer wordmark fills slowly as you reach the bottom ---------- */
+  var giant = $(".foot__giant");
+  if (giant) {
+    var gFill = 0, gOn = false, gRaf = 0;
+    var gTarget = function () {
+      var start = giant.getBoundingClientRect().top + scrollY - innerHeight;
+      var end = document.documentElement.scrollHeight - innerHeight;
+      return clamp((scrollY - start) / Math.max(1, end - start), 0, 1);
+    };
+    var gTick = function () {
+      var t = gTarget();
+      gFill += (t - gFill) * (reduce ? 1 : 0.025);
+      if (Math.abs(t - gFill) < 0.001) gFill = t;
+      giant.style.setProperty("--fill", (gFill * 104).toFixed(2) + "%");
+      gRaf = gOn || Math.abs(t - gFill) > 0.001 ? requestAnimationFrame(gTick) : 0;
+    };
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
+      gOn = es[0].isIntersecting; if (gOn && !gRaf) gRaf = requestAnimationFrame(gTick);
+    }).observe(giant);
+    else giant.style.setProperty("--fill", "104%");
+  }
+
   /* ---------- nav, fab, marquee ---------- */
   var nav = $("#nav"), fab = $("#fab"), shop = $("#shop"), track = $(".marquee__track"), half = 0, lastY = 0;
   if (track) {
