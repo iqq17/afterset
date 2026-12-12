@@ -235,7 +235,7 @@
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
     }, { threshold: 0.15 });
-    $$(".reveal-img").forEach(function (e) { io.observe(e); });
+    $$(".reveal-img, .stats--viz").forEach(function (e) { io.observe(e); });
     var cio = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (!e.isIntersecting) return; cio.unobserve(e.target);
