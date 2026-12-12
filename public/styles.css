@@ -753,3 +753,10 @@ html.film-lock,html.film-lock body{overflow:hidden;overscroll-behavior:none;touc
 .inside .back{margin-top:18px}
 @media(max-width:820px){.inside .back{padding:0 var(--pad)}}
 @media(max-width:820px){.inside .back{padding:18px 0 0;margin:18px var(--pad) 0}}
+
+/* calmer stat backgrounds: clean single-subject stills, a touch darker */
+.stat__img{opacity:.5}
+.stat--size .stat__img{object-position:42% 50%}
+.stat--pouch .stat__img{object-position:50% 45%}
+.stat--time .stat__img{object-position:50% 50%}
+.stat--alc .stat__img{object-position:50% 55%}
