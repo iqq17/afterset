@@ -924,3 +924,16 @@ html.film-lock,html.film-lock body{overflow:hidden;overscroll-behavior:none;touc
 .film__anim{opacity:0;pointer-events:none}
 .film.anim .film__anim{opacity:1!important;filter:none!important}
 .film.anim #film{opacity:0!important}
+
+/* ---------- banner sits between the statement and What's inside; even breathing room around it ---------- */
+@media(min-width:821px){
+  .statement{padding-bottom:clamp(90px,8vw,140px)!important}
+  .marquee+.inside{padding-top:clamp(100px,9vw,160px)!important}
+}
+@media(max-width:820px){
+  .statement{padding-bottom:56px!important}
+  .marquee+.inside{padding-top:64px!important}
+  .inside__head{margin-bottom:32px}
+  .inside__head .eyebrow{margin-bottom:12px}
+  .inside__head .display{font-size:34px!important;line-height:1.12;letter-spacing:.01em}
+}
