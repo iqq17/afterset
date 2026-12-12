@@ -362,6 +362,19 @@
     packViz.innerHTML = html;
     packViz.style.setProperty("--n", show);
   }
+  // phone: swipe the gallery left / right to move between images
+  (function () {
+    var st = $(".gal__stage"); if (!st) return;
+    var x0 = null, y0 = 0;
+    st.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    st.addEventListener("touchend", function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+      var bs = $$(".gal__thumbs button"), i = bs.findIndex(function (b) { return b.classList.contains("is-on"); });
+      var n = (i + (dx < 0 ? 1 : -1) + bs.length) % bs.length; bs[n].click();
+    }, { passive: true });
+  })();
   $$(".gal__thumbs button").forEach(function (b) {
     b.addEventListener("click", function () {
       var v = b.dataset.v;
