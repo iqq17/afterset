@@ -237,11 +237,15 @@
   }
 
   /* ---------- ingredients active row ---------- */
-  var ingr = $$(".ingr__list li");
+  var ingr = $$(".inside__item"), shots = $$(".inside__shot"), insideN = $("#insideN"), lastIn = -1;
   function ingrFrame() {
     var mid = innerHeight * 0.5, best = -1, bd = 1e9;
     ingr.forEach(function (li, i) { var r = li.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid); if (d < bd) { bd = d; best = i; } });
-    ingr.forEach(function (li, i) { li.classList.toggle("on", i === best && bd < innerHeight * 0.3); });
+    if (mobile.matches) return; // phone: a swipe carousel, no pinned stage
+    if (best < 0 || best === lastIn) return; lastIn = best;
+    ingr.forEach(function (li, i) { li.classList.toggle("on", i === best); });
+    shots.forEach(function (im, i) { im.classList.toggle("is-on", i === best); });
+    if (insideN) insideN.textContent = "0" + (best + 1);
   }
 
   /* ---------- main loop ---------- */
