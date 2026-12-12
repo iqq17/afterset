@@ -84,12 +84,22 @@
 
   /* ---------- film scrub ---------- */
   var filmSec = $(".film"), chaps = $$(".chap"), tc = $("#tc"), hudBar = $("#hudBar");
-  var cur = 0, lastT = -1, blobbed = false;
+  var cur = 0, lastT = -1, blobbed = false, autoplay = false;
   function loadFilm() {
     if (!film) return;
     var src = mobile.matches ? film.dataset.srcMobile : film.dataset.src;
     if (mobile.matches && film.dataset.posterMobile) film.poster = film.dataset.posterMobile;
     if (reduce) return; // keep the poster only
+    if (mobile.matches) {
+      // Phones: the film simply plays once and holds on the last frame. No scroll-jacking.
+      autoplay = true; film.src = src;
+      var go = function () { var q = film.play(); if (q && q.catch) q.catch(function () {}); };
+      film.addEventListener("loadeddata", go, { once: true });
+      if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting && film.ended) { film.currentTime = 0; go(); } });
+      }, { threshold: 0.6 }).observe(film);
+      return;
+    }
     // Blob-backed source makes reverse seeking instant.
     fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
       film.src = URL.createObjectURL(b); blobbed = true;
@@ -105,6 +115,12 @@
   }
   var lastChap = -1;
   function filmFrame() {
+    if (autoplay) {
+      var f = film.duration ? film.currentTime / film.duration : 0;
+      tc.textContent = String(Math.round(f * 30)).padStart(2, "0");
+      hudBar.style.transform = "scaleX(" + f.toFixed(4) + ")";
+      return;
+    }
     var p = progress(filmSec);
     cur += (p - cur) * (reduce ? 1 : 0.12);
     if (Math.abs(p - cur) < 0.0005) cur = p;
@@ -169,7 +185,7 @@
   var ly = -1, idle = 0;
   function loop() {
     var y = scrollY;
-    if (y === ly && idle > 30 && Math.abs(progress(filmSec) - cur) < 0.001) { requestAnimationFrame(loop); return; }
+    if (y === ly && idle > 30 && (!autoplay || film.paused) && Math.abs(progress(filmSec) - cur) < 0.001) { requestAnimationFrame(loop); return; }
     idle = y === ly ? idle + 1 : 0; ly = y;
     filmFrame(); chromeFrame(); statementFrame(); ingrFrame();
     requestAnimationFrame(loop);
