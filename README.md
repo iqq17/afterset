@@ -23,4 +23,4 @@ Then set the API in `public/index.html`:
 Without `STRIPE_SECRET_KEY` the card option is hidden and checkout runs as "reserve now, pay when it ships". Optional: `ALLOWED_ORIGIN` to restrict CORS to your site.
 
 ## Prices (pence)
-10 pack 500 · 20 pack 1600 · 50 pack 3500 · standard delivery 350, free from 3000 · express 595.
+10 pack 500 · 20 pack 900 · 50 pack 2000 · standard delivery 350, free from 2000 · express 595.
