@@ -85,6 +85,8 @@
   /* ---------- film scrub ---------- */
   var filmSec = $(".film"), chaps = $$(".chap"), tc = $("#tc"), hudBar = $("#hudBar");
   var cur = 0, lastT = -1, blobbed = false, autoplay = false;
+  // Desktop: the opening (pouch to burst) plays by itself, then scroll scrubs the rest.
+  var INTRO = 0.32, introP = 0, introT0 = 0;
   function loadFilm() {
     if (!film) return;
     var src = mobile.matches ? film.dataset.srcMobile : film.dataset.src;
@@ -106,6 +108,7 @@
     }).catch(function () { film.src = src; });
     film.addEventListener("error", function () { if (blobbed) { blobbed = false; film.src = src; } });
     film.addEventListener("loadeddata", function () {
+      introT0 = performance.now();
       var q = film.play(); if (q && q.then) q.then(function () { film.pause(); lastT = -1; }).catch(function () {});
     }, { once: true });
   }
@@ -125,7 +128,11 @@
     cur += (p - cur) * (reduce ? 1 : 0.12);
     if (Math.abs(p - cur) < 0.0005) cur = p;
     if (film.readyState > 1 && film.duration) {
-      var t = Math.min(cur / 0.9, 1) * (film.duration - 0.05);
+      if (introT0 && introP < INTRO) {
+        var k0 = clamp((performance.now() - introT0 - 400) / 3200, 0, 1);
+        introP = INTRO * (1 - Math.pow(1 - k0, 3));
+      }
+      var t = (introP + (1 - introP) * Math.min(cur / 0.9, 1)) * (film.duration - 0.05);
       if (Math.abs(t - lastT) > 0.01) { try { film.currentTime = t; } catch (e) {} lastT = t; }
     }
     var idx = -1;
@@ -207,7 +214,7 @@
   var ly = -1, idle = 0;
   function loop() {
     var y = scrollY;
-    if (y === ly && idle > 30 && (!autoplay || film.paused) && Math.abs(progress(filmSec) - cur) < 0.001) { requestAnimationFrame(loop); return; }
+    if (y === ly && idle > 30 && (!autoplay || film.paused) && (autoplay || reduce || introP >= INTRO) && Math.abs(progress(filmSec) - cur) < 0.001) { requestAnimationFrame(loop); return; }
     idle = y === ly ? idle + 1 : 0; ly = y;
     filmFrame(); chromeFrame(); statementFrame(); ingrFrame();
     requestAnimationFrame(loop);
