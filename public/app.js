@@ -87,7 +87,7 @@
 
   /* ---------- film scrub ---------- */
   var filmSec = $(".film"), chaps = $$(".chap"), tc = $("#tc"), hudBar = $("#hudBar");
-  var cur = 0, filmP = 0, lastT = -1, blobbed = false, autoplay = false;
+  var cur = 0, filmP = 0, lastT = -1, blobbed = false, autoplay = false, scrub = false;
   // Both sizes: the film plays through in full by itself and holds on the wipe. Scroll only adds parallax.
   function loadFilm() {
     if (!film) return;
@@ -101,8 +101,33 @@
     var start = function () {
       if (!filmSec.classList.contains("intro") || scrollY < 6) return;
       filmSec.classList.remove("intro");
+      if (mobile.matches) lockFilm();
       if (film.readyState > 1) play(); else film.addEventListener("loadeddata", play, { once: true });
     };
+    // Phone: hold the page still while the film runs so it always plays in full, then hand scroll back.
+    var locked = false, unlockT = 0;
+    var stopTouch = function (e) { if (locked && e.cancelable) e.preventDefault(); };
+    var unlock = function () {
+      if (!locked) return; locked = false; clearTimeout(unlockT);
+      document.documentElement.classList.remove("film-lock");
+      removeEventListener("touchmove", stopTouch);
+      if (lenis) lenis.start();
+    };
+    var lockFilm = function () {
+      if (locked || film.ended) return; locked = true;
+      document.documentElement.classList.add("film-lock");
+      addEventListener("touchmove", stopTouch, { passive: false });
+      if (lenis) lenis.stop();
+      unlockT = setTimeout(unlock, 6500); // safety net
+    };
+    film.addEventListener("ended", unlock);
+    film.addEventListener("timeupdate", function () { if (film.duration && film.currentTime > film.duration - 0.12) unlock(); });
+    play = (function (orig) {
+      return function () {
+        var q = film.play();
+        if (q && q.catch) q.catch(function () { unlock(); scrub = true; }); // autoplay refused (e.g. Low Power Mode): scroll drives the film instead
+      };
+    })(play);
     addEventListener("scroll", start, { passive: true });
     addEventListener("wheel", function (e) { if (e.deltaY > 0) setTimeout(start, 60); }, { passive: true });
     addEventListener("touchmove", function () { setTimeout(start, 60); }, { passive: true });
@@ -127,6 +152,7 @@
     filmSec.style.setProperty("--hp", hp.toFixed(4));
     cur += (p - cur) * (reduce ? 1 : 0.12);
     if (Math.abs(p - cur) < 0.0005) cur = p;
+    if (scrub && d && Math.abs(film.currentTime - cur * d) > 0.04) film.currentTime = Math.min(d - 0.05, cur * d);
     var f = d ? film.currentTime / d : 0;
     var idx = -1;
     if (reduce || !autoplay) idx = 0;
