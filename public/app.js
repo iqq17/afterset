@@ -95,6 +95,11 @@
     if (mobile.matches && film.dataset.posterMobile) film.poster = film.dataset.posterMobile;
     if (reduce) return; // keep the poster only
     autoplay = true;
+    // the film runs faster than it was rendered so it finishes before you scroll on (about 3.4 s)
+    var RATE = 1.4;
+    film.defaultPlaybackRate = RATE; film.playbackRate = RATE;
+    film.addEventListener("loadedmetadata", function () { film.playbackRate = RATE; });
+    film.addEventListener("play", function () { if (film.playbackRate !== RATE) film.playbackRate = RATE; });
     // phones that refuse to autoplay video (Low Power Mode, in-app browsers) get the burst as an animated image instead
     var anim = $(".film__anim"), animURL = "";
     if (mobile.matches && anim) fetch(anim.dataset.src).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
@@ -183,7 +188,7 @@
     cur += (p - cur) * (reduce ? 1 : 0.12);
     if (Math.abs(p - cur) < 0.0005) cur = p;
     if (scrub && film.paused && d && Math.abs(film.currentTime - cur * d) > 0.04) film.currentTime = Math.min(d - 0.05, cur * d);
-    var f = animT0 ? Math.min(1, (performance.now() - animT0) / 4830) : d ? film.currentTime / d : 0;
+    var f = animT0 ? Math.min(1, (performance.now() - animT0) / 3450) : d ? film.currentTime / d : 0;
     var idx = -1;
     if (reduce || !autoplay) idx = 0;
     else if (filmSec.classList.contains("intro") || (!mobile.matches && f > 0.9)) idx = 0; // headline on the calm opening and the closing wipe; it fades the moment the burst starts
@@ -304,7 +309,7 @@
   var ly = -1, idle = 0;
   function loop() {
     var y = scrollY;
-    if (y === ly && idle > 30 && (!autoplay || film.paused) && !(animT0 && performance.now() - animT0 < 5200) && Math.abs(filmP - cur) < 0.001) { requestAnimationFrame(loop); return; }
+    if (y === ly && idle > 30 && (!autoplay || film.paused) && !(animT0 && performance.now() - animT0 < 3900) && Math.abs(filmP - cur) < 0.001) { requestAnimationFrame(loop); return; }
     idle = y === ly ? idle + 1 : 0; ly = y;
     filmFrame(); chromeFrame(); statementFrame(); ingrFrame();
     requestAnimationFrame(loop);
