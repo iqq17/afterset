@@ -199,7 +199,7 @@ html.no-js .ln>span{transform:none}
 .packs b{font:400 40px/1 var(--f-display);font-style:italic}
 .packs em{font-style:normal;margin-top:16px;font-size:18px;font-weight:500}
 .packs i{font-style:normal;color:var(--ash);font-size:13px}
-.packs u{text-decoration:none;position:absolute;top:12px;right:12px;font:500 10px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);background:var(--mist);padding:5px 7px;border-radius:99px}
+.packs u{text-decoration:none;position:absolute;top:14px;right:14px;font:500 9px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mist)}
 .stepper{display:flex;align-items:center;border:1px solid var(--line2);border-radius:99px}
 .stepper button{width:44px;height:44px;font-size:20px;color:var(--silver);border-radius:50%;transition:color .2s,background .2s}
 .stepper button:hover{color:#fff;background:rgba(236,235,231,.06)}
@@ -368,7 +368,7 @@ html.no-js .ln>span{transform:none}
   .ingr__name{color:#fff}
   .packs b{font-size:32px}
   .packs span{padding:14px 12px}
-  .packs u{position:static;align-self:flex-start;margin-top:8px}
+  .packs u{display:none}
   .shop__actions{grid-template-columns:1fr}
   .grid2{grid-template-columns:1fr}
   .co__steps li{padding:6px 6px;font-size:0;gap:0}
@@ -438,5 +438,5 @@ html.no-js .ln>span{transform:none}
   .film__stage{position:relative}
   .film__video{height:74svh;object-position:50% 42%}
   .film__shade{background:linear-gradient(0deg,var(--ink) 18%,rgba(11,11,12,.6) 34%,rgba(11,11,12,0) 52%),radial-gradient(60% 40% at 80% 0,rgba(168,216,234,.14),transparent 70%)}
-  .packs u{white-space:nowrap;font-size:9px;padding:4px 6px}
+  .packs u{white-space:nowrap}
 }
