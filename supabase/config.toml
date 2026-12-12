@@ -1,0 +1,2 @@
+[functions.shop]
+verify_jwt = false

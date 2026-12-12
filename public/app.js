@@ -21,6 +21,8 @@
     express: { label: "Express UK delivery", note: "Next working day after dispatch", price: 595 }
   };
   var CONFIG = { stripe: false, shipWindow: "early 2027" };
+  var apiMeta = document.querySelector('meta[name="afterset-api"]');
+  var API = (apiMeta && apiMeta.content.trim().replace(/\/$/, "")) || "/api";
   var gbp = function (p) { return "£" + (p / 100).toFixed(2); };
   var gbpShort = function (p) { return p % 100 ? gbp(p) : "£" + p / 100; };
 
@@ -441,7 +443,7 @@
     var btn = $("#placeBtn"), txt = $("#placeTxt"), prev = txt.textContent;
     btn.disabled = true; txt.innerHTML = '<span class="spin" aria-hidden="true"></span> Placing order';
     $("#payErr").textContent = "";
-    var req = CONFIG.preview ? previewOrder() : fetch("/api/orders", {
+    var req = CONFIG.preview ? previewOrder() : fetch(API + "/orders", {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ items: cart, customer: details, shipping: shipMethod, payment: payMethod })
     }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Something went wrong."); return j; }); });
@@ -495,7 +497,7 @@
       if (q.get("checkout") === "cancelled") { toast("Payment cancelled. Your bag is saved."); history.replaceState && history.replaceState(null, "", location.pathname); }
       return;
     }
-    fetch("/api/orders/" + encodeURIComponent(id) + "?t=" + encodeURIComponent(token)).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    fetch(API + "/orders/" + encodeURIComponent(id) + "?t=" + encodeURIComponent(token)).then(function (r) { if (!r.ok) throw 0; return r.json(); })
       .then(function (o) { if (o.status === "paid" || o.status === "payment_pending") { cart = []; save(); renderCart(); } showDone(o); })
       .catch(function () { toast("We couldn't find that order."); });
   }
@@ -504,7 +506,7 @@
 
   /* ---------- config ---------- */
   function applyShip() { $$("[data-ship]").forEach(function (e) { e.textContent = CONFIG.shipWindow; }); }
-  fetch("/api/config").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (c) { CONFIG = Object.assign(CONFIG, c); applyShip(); if (!co.hidden && step === 3) renderPay(); })
+  fetch(API + "/config").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (c) { CONFIG = Object.assign(CONFIG, c); applyShip(); if (!co.hidden && step === 3) renderPay(); })
     .catch(function () { CONFIG.preview = true; CONFIG.stripe = false; applyShip(); var n = $("#previewNote"); if (n) n.hidden = false; });
   applyShip();
 

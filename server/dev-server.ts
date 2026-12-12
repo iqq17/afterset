@@ -3,7 +3,7 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
-import { handleApi, type Order, type OrderStore } from "./shop-core.ts";
+import { handleApi, type Order, type OrderStore } from "../supabase/functions/_shared/shop-core.ts";
 
 const PUB = join(import.meta.dirname, "..", "public");
 const db = new Map<string, Order>();

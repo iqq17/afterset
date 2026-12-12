@@ -85,7 +85,7 @@ function rand(n: number, alphabet: string) {
 const newId = () => "AFT-" + rand(6, "ABCDEFGHJKLMNPQRSTUVWXYZ23456789");
 const newToken = () => rand(24, "abcdefghijklmnopqrstuvwxyz0123456789");
 
-export type Env = { stripeKey?: string; shipWindow?: string };
+export type Env = { stripeKey?: string; shipWindow?: string; siteUrl?: string };
 
 export function publicConfig(env: Env) {
   return { stripe: !!env.stripeKey, shipWindow: env.shipWindow || SHIP_WINDOW_DEFAULT, currency: "gbp" };
@@ -178,7 +178,7 @@ export async function handleApi(req: Request, store: OrderStore | null, env: Env
       const len = Number(req.headers.get("content-length") || 0);
       if (len > 20000) throw new HttpError(413, "Request too large.");
       const body = await req.json().catch(() => null);
-      return json(await createOrder(store, env, url.origin, body), 201);
+      return json(await createOrder(store, env, (env.siteUrl || url.origin).replace(/\/$/, ""), body), 201);
     }
     const m = url.pathname.match(/^\/api\/orders\/(AFT-[A-Z0-9]{6})$/);
     if (m && req.method === "GET") return json(await getOrder(store, env, m[1], url.searchParams.get("t") || ""));
