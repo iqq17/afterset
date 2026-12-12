@@ -14,7 +14,7 @@
     antibacterial: { name: "Antibacterial", note: "With salicylic acid", img: "/assets/sachets-front.webp" },
     gentle: { name: "Gentle", note: "Aloe vera and chamomile", img: "/assets/pouches.webp" }
   };
-  var PACKS = { 10: 900, 20: 1600, 50: 3500 };
+  var PACKS = { 10: 500, 20: 1600, 50: 3500 };
   var FREE_SHIP_FROM = 3000;
   var SHIPPING = {
     standard: { label: "Standard UK delivery", note: "2 to 4 working days after dispatch", price: 350 },

@@ -7,7 +7,7 @@ export const FORMULAS = {
   gentle: { name: "Gentle", note: "Aloe vera and chamomile" },
 } as const;
 export type Formula = keyof typeof FORMULAS;
-export const PACKS: Record<number, number> = { 10: 900, 20: 1600, 50: 3500 }; // pence
+export const PACKS: Record<number, number> = { 10: 500, 20: 1600, 50: 3500 }; // pence
 export const FREE_SHIP_FROM = 3000;
 export const SHIPPING = {
   standard: { label: "Standard UK delivery", price: 350 },
