@@ -67,7 +67,7 @@ html.no-loader .loader{display:none}
 .chap.is-on{opacity:1;visibility:visible;transform:none;transition:opacity .6s var(--ease),transform .8s var(--ease),visibility 0s}
 .chap:first-of-type{width:min(900px,90vw)}
 .chap h1.display{font-size:clamp(48px,6.3vw,118px)}
-@media(min-width:821px){.film__video{transform:translate3d(calc(var(--vx,1)*16vw),0,0) scale(1.02);will-change:transform}}
+@media(min-width:821px){.film__video{transform:scale(1.02)}}
 .chap h1 .ln>span{white-space:nowrap}
 .chap__kicker{margin:0 0 22px;font:500 12px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mist)}
 .chap__body{max-width:38ch;margin:24px 0 0;color:var(--silver);font-size:clamp(16px,1.3vw,19px)}
