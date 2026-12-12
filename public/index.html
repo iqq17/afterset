@@ -129,11 +129,11 @@
     <p class="how__note">A quick reset for when a shower has to wait. It isn't a replacement for a full shower.</p>
   </div>
   <ol class="steps">
-    <li class="step"><figure class="frame reveal-img"><img src="/assets/step-tear.webp" alt="Hands tearing open a black Afterset sachet" width="690" height="790" loading="lazy" decoding="async"></figure>
+    <li class="step"><span class="step__n" aria-hidden="true">01 / 03</span><figure class="frame reveal-img"><img src="/assets/step-tear.webp" alt="Hands tearing open a black Afterset sachet" width="690" height="790" loading="lazy" decoding="async"></figure>
       <div class="step__meta"><span class="mono">00–10 SEC</span><h3>Tear</h3><p>Tear the sachet open and pull out your wipe.</p></div></li>
-    <li class="step"><figure class="frame reveal-img"><img src="/assets/step-unfold.webp" alt="A large white wipe unfolded, with droplets on its surface" width="690" height="790" loading="lazy" decoding="async"></figure>
+    <li class="step"><span class="step__n" aria-hidden="true">02 / 03</span><figure class="frame reveal-img"><img src="/assets/step-unfold.webp" alt="A large white wipe unfolded, with droplets on its surface" width="690" height="790" loading="lazy" decoding="async"></figure>
       <div class="step__meta"><span class="mono">10–20 SEC</span><h3>Unfold &amp; wipe</h3><p>30 × 30 cm covers chest, back, arms and legs.</p></div></li>
-    <li class="step"><figure class="frame reveal-img"><img src="/assets/step-go.webp" alt="A man wiping the back of his neck after training" width="690" height="790" loading="lazy" decoding="async"></figure>
+    <li class="step"><span class="step__n" aria-hidden="true">03 / 03</span><figure class="frame reveal-img"><img src="/assets/step-go.webp" alt="A man wiping the back of his neck after training" width="690" height="790" loading="lazy" decoding="async"></figure>
       <div class="step__meta"><span class="mono">20–30 SEC</span><h3>Go</h3><p>Walk out fresh. Work, date or drive.</p></div></li>
   </ol>
 </section>
@@ -153,7 +153,7 @@
 </section>
 
 <!-- 06 SHOP -->
-<section class="shop" id="shop" aria-labelledby="shopTitle">
+<section class="shop shop--pop" id="shop" aria-labelledby="shopTitle">
   <div class="shop__media">
     <div class="shop__sticky">
       <div class="frame reveal-img"><img id="shopImg" src="/assets/pouches.webp" alt="Afterset Antibacterial and Gentle pouches of body wipes" width="1000" height="666" loading="lazy" decoding="async"></div>
@@ -165,11 +165,11 @@
     </div>
   </div>
   <div class="shop__form">
-    <p class="eyebrow">Pre-order · First batch ships <span data-ship></span></p>
+    <p class="eyebrow">Pre-order<span class="hide-sm"> · First batch</span> · ships <span data-ship></span></p>
     <h2 class="display display--m" id="shopTitle">Build your<br>pack.</h2>
 
     <fieldset class="field">
-      <legend>Formula</legend>
+      <legend><i>01</i>Choose your formula</legend>
       <div class="seg" id="segFormula">
         <label><input type="radio" name="formula" value="antibacterial" checked><span><b>Antibacterial</b><small>Salicylic acid</small></span></label>
         <label><input type="radio" name="formula" value="gentle"><span><b>Gentle</b><small>Aloe and chamomile</small></span></label>
@@ -177,7 +177,7 @@
     </fieldset>
 
     <fieldset class="field">
-      <legend>Pack size</legend>
+      <legend><i>02</i>Choose your pack</legend>
       <div class="packs" id="packs">
         <label><input type="radio" name="pack" value="10" checked><span><b>10</b><small>wipes</small><em>£5</em></span></label>
         <label><input type="radio" name="pack" value="20"><span><b>20</b><small>wipes</small><em>£9</em></span></label>
@@ -186,7 +186,7 @@
     </fieldset>
 
     <div class="field field--row">
-      <span class="field__label" id="qtyLabel">Quantity</span>
+      <span class="field__label" id="qtyLabel"><i>03</i>How many packs</span>
       <div class="stepper" role="group" aria-labelledby="qtyLabel">
         <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
         <output id="qty" aria-live="polite">1</output>
