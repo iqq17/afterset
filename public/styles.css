@@ -959,3 +959,14 @@ html.film-lock,html.film-lock body{overflow:hidden;overscroll-behavior:none;touc
 /* How it works now comes before What's inside */
 @media(min-width:821px){.how+.inside{padding-top:clamp(100px,9vw,160px)!important}}
 @media(max-width:820px){.how+.inside{padding-top:64px!important}}
+
+/* ---------- footer wordmark: grey liquid fill with a moving wave edge, soft shadow ---------- */
+.foot--one .foot__giant{--fill:0%;--wave:0px;--wx:0px;color:transparent;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 22' preserveAspectRatio='none'%3E%3Cpath d='M0 11 Q30 1 60 11 T120 11 T180 11 T240 11 V22 H0Z' fill='%23a3a6ac'/%3E%3C/svg%3E"),
+    linear-gradient(0deg,#3d3f44 0%,#6e7177 calc(var(--fill) * .6),#a3a6ac var(--fill),#17181a var(--fill),#17181a 100%);
+  background-size:240px 22px,100% 100%;background-repeat:repeat-x,no-repeat;
+  background-position:left var(--wx) bottom calc(var(--wave) - 3px),0 0;
+  -webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 22px 34px rgba(0,0,0,.75)) drop-shadow(0 2px 0 rgba(255,255,255,.04))}
+.foot--one{overflow:hidden}
+@media(max-width:820px){.foot--one .foot__giant{background-size:150px 16px,100% 100%;margin-top:18px;letter-spacing:-.085em;padding-right:.085em}}

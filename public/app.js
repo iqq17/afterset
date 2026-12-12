@@ -237,6 +237,8 @@
       gFill += (t - gFill) * (reduce ? 1 : 0.025);
       if (Math.abs(t - gFill) < 0.001) gFill = t;
       giant.style.setProperty("--fill", (gFill * 104).toFixed(2) + "%");
+      giant.style.setProperty("--wave", (gFill * 1.04 * giant.offsetHeight).toFixed(1) + "px");
+      giant.style.setProperty("--wx", (-(performance.now() * 0.04) % 240).toFixed(1) + "px"); // the wave drifts sideways
       gRaf = gOn || Math.abs(t - gFill) > 0.001 ? requestAnimationFrame(gTick) : 0;
     };
     if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
