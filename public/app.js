@@ -45,7 +45,7 @@
   }
   function scrollToEl(el) {
     if (!el) return;
-    if (lenis) lenis.scrollTo(el, { offset: -10, duration: 1.4 });
+    if (lenis) { lenis.start(); lenis.scrollTo(el, { offset: -10, duration: 1.4 }); }
     else el.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
   }
   document.addEventListener("click", function (e) {
@@ -98,12 +98,22 @@
     var play = function () { var q = film.play(); if (q && q.catch) q.catch(function () {}); };
     // Headline first over a dimmed still; the first scroll fades it and the film plays in full (phone and desktop).
     filmSec.classList.add("intro");
-    var start = function () {
-      if (!filmSec.classList.contains("intro") || scrollY < 6) return;
+    var start = function (force) {
+      if (!filmSec.classList.contains("intro") || (force !== true && scrollY < 6)) return;
       filmSec.classList.remove("intro");
-      if (mobile.matches) lockFilm();
       if (film.readyState > 1) play(); else film.addEventListener("loadeddata", play, { once: true });
+      // the gesture that starts the film doesn't move the page, so the burst always happens on screen
+      setTimeout(function () { gate = false; if (lenis && !document.body.classList.contains("lock")) lenis.start(); }, 900);
     };
+    var gate = scrollY < 6; if (gate && lenis) lenis.stop();
+    var hold = function (e) {
+      if (!gate) return;
+      if (e.cancelable) e.preventDefault();
+      if (e.type !== "wheel" || e.deltaY > 0) start(true);
+    };
+    addEventListener("wheel", hold, { passive: false });
+    addEventListener("touchmove", hold, { passive: false });
+    addEventListener("keydown", function (e) { if (gate && /^(ArrowDown|PageDown| )$/.test(e.key)) { e.preventDefault(); start(true); } });
     // Phone: hold the page still while the film runs so it always plays in full, then hand scroll back.
     var locked = false, unlockT = 0;
     var stopTouch = function (e) { if (locked && e.cancelable) e.preventDefault(); };
@@ -116,7 +126,7 @@
     var lockFilm = function () {}; // no scroll freeze: it made the page feel stuck on phones
     film.addEventListener("ended", unlock);
     var retry = function () {
-      if (filmSec.classList.contains("intro") || !film.paused || film.ended) return;
+      if (filmSec.classList.contains("intro") || !film.paused || film.ended || held) return;
       var q = film.play(); if (q && q.then) q.then(function () { scrub = false; }).catch(function () {});
     };
     addEventListener("touchend", retry, { passive: true });
@@ -128,7 +138,16 @@
         if (q && q.catch) q.catch(function () { unlock(); scrub = true; }); // autoplay refused (e.g. Low Power Mode): scroll drives the film instead
       };
     })(play);
-    addEventListener("scroll", start, { passive: true });
+    addEventListener("scroll", function () { start(); }, { passive: true });
+    // scrolled away mid-film: pause, and pick up again when the hero is back on screen
+    var held = false;
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (filmSec.classList.contains("intro")) return;
+        if (!en.isIntersecting && !film.paused && !film.ended) { held = true; film.pause(); }
+        else if (en.isIntersecting && held) { held = false; play(); }
+      });
+    }, { threshold: 0.5 }).observe(film.parentNode);
     addEventListener("wheel", function (e) { if (e.deltaY > 0) setTimeout(start, 60); }, { passive: true });
     addEventListener("touchmove", function () { setTimeout(start, 60); }, { passive: true });
     fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
@@ -641,6 +660,7 @@
   runLoader(function () {
     doc.classList.add("ready");
     initLenis();
+    if (lenis && filmSec && filmSec.classList.contains("intro") && scrollY < 6) lenis.stop(); // the first scroll starts the film, not the page
     requestAnimationFrame(loop);
     handleReturn();
   });
