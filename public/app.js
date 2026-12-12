@@ -196,6 +196,17 @@
     hudBar.style.transform = "scaleX(" + f.toFixed(4) + ")";
   }
 
+  /* ---------- What's inside, phone: pop the tiles in as they scroll into view ---------- */
+  (function () {
+    var sec = $(".inside"), items = $$(".inside__item");
+    if (!sec || reduce || !("IntersectionObserver" in window) || !mobile.matches) return;
+    sec.classList.add("inside--anim");
+    var po = new IntersectionObserver(function (es) {
+      es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("pop"); po.unobserve(en.target); } });
+    }, { threshold: 0.18, rootMargin: "0px 0px -6% 0px" });
+    items.forEach(function (it) { po.observe(it); });
+  })();
+
   /* ---------- footer wordmark fills slowly as you reach the bottom ---------- */
   var giant = $(".foot__giant");
   // fit the wordmark edge to edge
