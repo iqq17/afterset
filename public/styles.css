@@ -919,3 +919,8 @@ html.film-lock,html.film-lock body{overflow:hidden;overscroll-behavior:none;touc
   .shop--dark .shop__total strong{font-size:46px!important;padding-right:4px}
   .shop--dark .packviz__cap{left:var(--pad);right:var(--pad)}
 }
+
+/* phone fallback: when the phone won't autoplay video, the burst plays as an animated image */
+.film__anim{opacity:0;pointer-events:none}
+.film.anim .film__anim{opacity:1!important;filter:none!important}
+.film.anim #film{opacity:0!important}

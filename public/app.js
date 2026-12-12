@@ -87,7 +87,7 @@
 
   /* ---------- film scrub ---------- */
   var filmSec = $(".film"), chaps = $$(".chap"), tc = $("#tc"), hudBar = $("#hudBar");
-  var cur = 0, filmP = 0, lastT = -1, blobbed = false, autoplay = false, scrub = false;
+  var cur = 0, filmP = 0, lastT = -1, blobbed = false, autoplay = false, scrub = false, animT0 = 0, useAnim = function () { return false; };
   // Both sizes: the film plays through in full by itself and holds on the wipe. Scroll only adds parallax.
   function loadFilm() {
     if (!film) return;
@@ -95,6 +95,16 @@
     if (mobile.matches && film.dataset.posterMobile) film.poster = film.dataset.posterMobile;
     if (reduce) return; // keep the poster only
     autoplay = true;
+    // phones that refuse to autoplay video (Low Power Mode, in-app browsers) get the burst as an animated image instead
+    var anim = $(".film__anim"), animURL = "";
+    if (mobile.matches && anim) fetch(anim.dataset.src).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+      .then(function (b) { animURL = URL.createObjectURL(b); }).catch(function () { animURL = anim.dataset.src; });
+    useAnim = function () {
+      if (animT0 || !anim || !mobile.matches) return false;
+      film.pause(); anim.src = animURL || anim.dataset.src;
+      filmSec.classList.add("anim"); animT0 = performance.now();
+      return true;
+    };
     var play = function () { var q = film.play(); if (q && q.catch) q.catch(function () {}); };
     // Headline first over a dimmed still; the first scroll fades it and the film plays in full (phone and desktop).
     filmSec.classList.add("intro");
@@ -102,6 +112,7 @@
       if (!filmSec.classList.contains("intro") || (force !== true && scrollY < 6)) return;
       filmSec.classList.remove("intro");
       if (film.readyState > 1) play(); else film.addEventListener("loadeddata", play, { once: true });
+      if (mobile.matches) setTimeout(function () { if (!animT0 && film.currentTime < 0.05) useAnim(); }, 1200); // video never got going
       // the gesture that starts the film doesn't move the page, so the burst always happens on screen
       setTimeout(function () { gate = false; if (lenis && !document.body.classList.contains("lock")) lenis.start(); }, 900);
     };
@@ -126,7 +137,7 @@
     var lockFilm = function () {}; // no scroll freeze: it made the page feel stuck on phones
     film.addEventListener("ended", unlock);
     var retry = function () {
-      if (filmSec.classList.contains("intro") || !film.paused || film.ended || held) return;
+      if (filmSec.classList.contains("intro") || !film.paused || film.ended || held || animT0) return;
       var q = film.play(); if (q && q.then) q.then(function () { scrub = false; }).catch(function () {});
     };
     addEventListener("touchend", retry, { passive: true });
@@ -135,7 +146,7 @@
     play = (function (orig) {
       return function () {
         var q = film.play();
-        if (q && q.catch) q.catch(function () { unlock(); scrub = true; }); // autoplay refused (e.g. Low Power Mode): scroll drives the film instead
+        if (q && q.catch) q.catch(function () { unlock(); if (!useAnim()) scrub = true; }); // autoplay refused (e.g. Low Power Mode): scroll drives the film instead
       };
     })(play);
     addEventListener("scroll", function () { start(); }, { passive: true });
@@ -172,7 +183,7 @@
     cur += (p - cur) * (reduce ? 1 : 0.12);
     if (Math.abs(p - cur) < 0.0005) cur = p;
     if (scrub && film.paused && d && Math.abs(film.currentTime - cur * d) > 0.04) film.currentTime = Math.min(d - 0.05, cur * d);
-    var f = d ? film.currentTime / d : 0;
+    var f = animT0 ? Math.min(1, (performance.now() - animT0) / 4830) : d ? film.currentTime / d : 0;
     var idx = -1;
     if (reduce || !autoplay) idx = 0;
     else if (filmSec.classList.contains("intro") || (!mobile.matches && f > 0.9)) idx = 0; // headline on the calm opening and the closing wipe; it fades the moment the burst starts
@@ -282,7 +293,7 @@
   var ly = -1, idle = 0;
   function loop() {
     var y = scrollY;
-    if (y === ly && idle > 30 && (!autoplay || film.paused) && Math.abs(filmP - cur) < 0.001) { requestAnimationFrame(loop); return; }
+    if (y === ly && idle > 30 && (!autoplay || film.paused) && !(animT0 && performance.now() - animT0 < 5200) && Math.abs(filmP - cur) < 0.001) { requestAnimationFrame(loop); return; }
     idle = y === ly ? idle + 1 : 0; ly = y;
     filmFrame(); chromeFrame(); statementFrame(); ingrFrame();
     requestAnimationFrame(loop);
