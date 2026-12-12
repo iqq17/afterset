@@ -310,7 +310,39 @@
     $("#shopSummary").textContent = (s.qty > 1 ? s.qty + " × " : "") + s.pack + " " + FORMULAS[s.formula].name + " wipes";
     var pr = $("#shopPrice"); pr.textContent = gbp(price); pr.classList.remove("tick"); void pr.offsetWidth; pr.classList.add("tick");
     $("#addMsg").textContent = "";
+    drawPack(s);
   }
+  /* ---------- pack visual: one pouch per 10 wipes, fanned out (pattern from Norma's store) ---------- */
+  var packViz = $("#packViz"), packKey = "";
+  function drawPack(s) {
+    if (!packViz) return;
+    var n = s.pack / 10 * s.qty, show = Math.min(n, 6), key = s.formula + n;
+    var th = $('.gal__thumbs [data-v="0"] img'), base = th ? th.getAttribute("src").replace(/pouch-[a-z]+\.webp$/, "") : "";
+    var img = base + "pouch-" + (s.formula === "gentle" ? "gentle" : "anti") + ".webp";
+    $("#packCapN").textContent = n + (n === 1 ? " pouch" : " pouches");
+    $("#packCapW").textContent = (n * 10) + " wipes · " + FORMULAS[s.formula].name;
+    if (th) th.setAttribute("src", img);
+    if (key === packKey) return; packKey = key;
+    var html = "";
+    for (var i = 0; i < show; i++) {
+      var mid = (show - 1) / 2, off = i - mid;
+      html += '<img src="' + img + '" alt="" style="--o:' + off.toFixed(2) + ';--a:' + Math.round(Math.abs(off) * 2) + ';--i:' + i + ';--n:' + show + '">';
+    }
+    if (n > show) html += '<span class="packviz__more">+' + (n - show) + '</span>';
+    packViz.innerHTML = html;
+    packViz.style.setProperty("--n", show);
+  }
+  $$(".gal__thumbs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var v = b.dataset.v;
+      $$(".gal__thumbs button").forEach(function (x) { var on = x === b; x.classList.toggle("is-on", on); x.setAttribute("aria-selected", on); });
+      $$(".gal__view").forEach(function (x) { x.classList.toggle("is-on", x.dataset.v === v); });
+    });
+  });
+  // picking a formula or pack brings the pack view back
+  $$('input[name=formula], input[name=pack], .shop [data-step]').forEach(function (r) {
+    r.addEventListener(r.tagName === "BUTTON" ? "click" : "change", function () { var t = $('.gal__thumbs [data-v="0"]'); if (t && !t.classList.contains("is-on")) t.click(); });
+  });
   $$('input[name=formula], input[name=pack]').forEach(function (r) { r.addEventListener("change", updateShop); });
   $$(".shop [data-step]").forEach(function (b) {
     b.addEventListener("click", function () { qty = clamp(qty + +b.dataset.step, 1, 10); updateShop(); });

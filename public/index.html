@@ -180,14 +180,29 @@
 </section>
 
 <!-- 06 SHOP -->
-<section class="shop shop--pop" id="shop" aria-labelledby="shopTitle">
+<section class="shop shop--dark" id="shop" aria-labelledby="shopTitle">
   <div class="shop__media">
     <div class="shop__sticky">
-      <div class="frame reveal-img"><img id="shopImg" src="/assets/pouches.webp" alt="Afterset Antibacterial and Gentle pouches of body wipes" width="1000" height="666" loading="lazy" decoding="async"></div>
-      <ul class="shop__trust">
-        <li><b>Pay nothing until we ship</b> or pay now by card, your choice.</li>
-        <li><b>Cancel any time</b> before your pack leaves us.</li>
-        <li><b>Free UK delivery</b> on orders over £20.</li>
+      <div class="gal">
+        <div class="gal__stage">
+          <div class="gal__view gal__view--pack is-on" data-v="0">
+            <div class="packviz" id="packViz" aria-hidden="true"></div>
+            <p class="packviz__cap"><b id="packCapN">1 pouch</b><span id="packCapW">10 wipes · Antibacterial</span></p>
+          </div>
+          <img class="gal__view" data-v="1" src="/assets/sachets-front.webp" alt="Antibacterial and Gentle sachets" width="1000" height="914" loading="lazy" decoding="async">
+          <img class="gal__view" data-v="2" src="/assets/ing-wipe.webp" alt="The 30 by 30 cm wipe unfolded" width="1400" height="764" loading="lazy" decoding="async">
+          <img class="gal__view" data-v="3" src="/assets/step-go.webp" alt="Wiping down after training" width="690" height="790" loading="lazy" decoding="async">
+          <span class="gal__badge">Ships early 2027</span>
+        </div>
+        <div class="gal__thumbs" role="tablist" aria-label="Product images">
+          <button class="is-on" role="tab" aria-selected="true" data-v="0"><img src="/assets/pouch-anti.webp" alt="" loading="lazy"><span>Your pack</span></button>
+          <button role="tab" aria-selected="false" data-v="1"><img src="/assets/sachets-front.webp" alt="" loading="lazy"><span>Sachets</span></button>
+          <button role="tab" aria-selected="false" data-v="2"><img src="/assets/ing-wipe-sm.webp" alt="" loading="lazy"><span>The wipe</span></button>
+          <button role="tab" aria-selected="false" data-v="3"><img src="/assets/step-go.webp" alt="" loading="lazy"><span>In use</span></button>
+        </div>
+      </div>
+      <ul class="shop__chips">
+        <li>Pay when it ships</li><li>Cancel any time</li><li>Free UK delivery over £20</li><li>Alcohol free</li>
       </ul>
     </div>
   </div>
