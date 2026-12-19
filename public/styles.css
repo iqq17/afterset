@@ -1082,3 +1082,13 @@ html.film-lock,html.film-lock body{overflow:hidden;overscroll-behavior:none;touc
 .loader.out{clip-path:none;opacity:0;visibility:hidden}
 .loader__mark{font:400 clamp(22px,3.2vw,44px)/1 var(--f-body);letter-spacing:.6em;text-indent:.6em;color:var(--bone);animation:markIn .9s var(--ease) both}
 @keyframes markIn{from{opacity:0;letter-spacing:.9em;text-indent:.9em}to{opacity:1}}
+
+/* pack view: mist-blue studio backdrop so the black pouch stands out (19 Dec) */
+.gal__view--pack{background:radial-gradient(70% 55% at 50% 42%,#cfeaf3 0%,rgba(207,234,243,0) 70%),linear-gradient(180deg,#b3dcea 0%,#93c4d6 62%,#7aaec2 100%)}
+.gal__view--pack::after{content:"";position:absolute;left:18%;right:18%;bottom:20%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(11,30,40,.35),transparent);pointer-events:none;z-index:0}
+.gal__view--pack .packviz{z-index:1}
+.gal__view--pack .packviz img{filter:drop-shadow(0 22px 26px rgba(8,28,38,.45))}
+.gal__view--pack .packviz__cap{z-index:2;border-top-color:rgba(11,11,12,.16)}
+.gal__view--pack .packviz__cap b{color:#0b0b0c}
+.gal__view--pack .packviz__cap span{color:#1d4252}
+.gal__view--pack .packviz__more{background:#0b0b0c;color:#a8d8ea}
