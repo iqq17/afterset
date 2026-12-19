@@ -1008,3 +1008,71 @@ html.film-lock,html.film-lock body{overflow:hidden;overscroll-behavior:none;touc
 .line > div{min-width:0}
 .line__opts{flex-wrap:wrap}
 .line__opts select:first-child{min-width:0;flex:1 1 150px}
+
+/* ---------- builder, tidied (19 Dec): label + chosen value, compact cards, scent pills, qty beside Add ---------- */
+.shop--dark .shop__form .field{margin:0 0 26px}
+.shop--dark .shop__form legend{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 12px;
+  font:500 11px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ash)}
+.shop--dark .field__val{font:400 14px/1 var(--f-body);letter-spacing:0;text-transform:none;color:#fff;text-align:right}
+.shop--dark .seg--3{padding-top:0;gap:8px}
+.shop--dark .seg label span,.shop--dark .packs label span{padding:14px 16px;border-radius:14px;justify-content:flex-start}
+.shop--dark .seg b{font-size:16px}
+.shop--dark .seg small{font-size:12.5px;margin-top:3px}
+.shop--dark .seg input:checked+span::after,.shop--dark .packs input:checked+span::after{display:none}
+.shop--dark .seg input:checked+span,.shop--dark .packs input:checked+span{border-color:var(--mist);background:rgba(168,216,234,.07);box-shadow:none}
+.shop--dark .seg label.is-soon span{opacity:1;border-style:dashed!important;color:var(--ash)}
+.shop--dark .seg label.is-soon b{color:var(--ash)}
+.shop--dark .seg label.is-soon u{position:absolute;top:12px;right:12px;left:auto;transform:none;margin:0;padding:3px 6px;border-radius:99px;border:1px solid var(--line2);background:none;
+  font:500 9px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ash);text-decoration:none}
+.shop--dark .seg label.is-soon{position:relative}
+/* scent pills */
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills label{position:relative;cursor:pointer}
+.pills input{position:absolute;opacity:0;pointer-events:none}
+.pills span{display:inline-flex;align-items:center;gap:9px;padding:11px 16px;border:1px solid var(--line2);border-radius:99px;font-size:14.5px;color:var(--silver);
+  transition:border-color .25s,background .25s,color .25s}
+.pills label:hover span{border-color:rgba(168,216,234,.5)}
+.pills input:checked+span{border-color:var(--mist);background:rgba(168,216,234,.07);color:#fff}
+.pills input:focus-visible+span{outline:2px solid var(--mist);outline-offset:3px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:#c9cacd}
+.dot--scentless{background:none;border:1.5px solid #c9cacd}
+.dot--rose{background:#e7a6b6}
+.dot--lemon{background:#efdc6a}
+/* pack cards: number + price on one line, "wipes" under */
+.shop--dark .packs{gap:8px}
+.shop--dark .packs label span{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n p" "w w";align-items:baseline;row-gap:4px}
+.shop--dark .packs b{grid-area:n;font-size:30px}
+.shop--dark .packs small{grid-area:w;margin:0;font-size:12.5px}
+.shop--dark .packs em{grid-area:p;margin:0;font-size:16px}
+.shop--dark .packs u{top:-8px;right:12px;padding:4px 7px;border-radius:99px;font-size:8.5px;letter-spacing:.12em}
+/* total + buy row */
+.shop--dark .shop__total{margin-top:4px;padding:18px 0 16px;align-items:center}
+.shop--dark .shop__total span{font-size:14.5px}
+.shop--dark .shop__total strong{font-size:clamp(38px,3.4vw,52px)}
+.shop__buy{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:stretch}
+.shop__buy .stepper{height:auto}
+.shop__buy .stepper button{height:100%;min-height:52px;width:46px}
+.shop__now{width:100%;margin-top:10px;padding:14px 26px}
+@media(max-width:820px){
+  .shop--dark .shop__form .field{margin-bottom:22px}
+  .shop--dark .seg--3 label span{padding:12px 12px}
+  .shop--dark .seg--3 b{font-size:14.5px}
+  .shop--dark .seg--3 small{font-size:11.5px}
+  .shop--dark .seg label.is-soon u{top:-8px;right:8px;background:#111214}
+  .shop--dark .packs label span{padding:12px 12px;grid-template-columns:1fr;grid-template-areas:"n" "w" "p"}
+  .shop--dark .packs b{font-size:28px}
+  .shop--dark .packs em{margin-top:6px}
+  .shop--dark .packs u{display:block;top:-8px;right:8px}
+  .shop--dark .shop__total strong{font-size:40px}
+  .shop__buy .stepper button{width:40px}
+}
+
+.shop--dark .shop__total strong{padding-right:.08em}
+.shop--dark #packs{margin-top:16px}
+@media(max-width:820px){
+  .shop--dark .shop__form>.shop__buy{order:8}
+  .shop--dark .shop__form>.shop__now{order:9}
+  .shop--dark .shop__form>.shop__fine{order:10}
+  .shop--dark .shop__chips{order:11}
+  .shop--dark .packs u{white-space:nowrap;right:auto;left:50%;transform:translateX(-50%);width:max-content}
+}

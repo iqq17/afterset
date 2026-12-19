@@ -377,9 +377,8 @@
     var prev = $('input[name=scent]:checked'), keep = prev && scentOf(f, prev.value) ? prev.value : SCENTS[f][0][0];
     scentFor = f;
     $("#segScent").innerHTML = SCENTS[f].map(function (x) {
-      return '<label><input type="radio" name="scent" value="' + x[0] + '"' + (x[0] === keep ? " checked" : "") + '><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span></label>';
+      return '<label title="' + x[2] + '"><input type="radio" name="scent" value="' + x[0] + '"' + (x[0] === keep ? " checked" : "") + '><span><i class="dot dot--' + x[0] + '" aria-hidden="true"></i>' + x[1] + '</span></label>';
     }).join("");
-    $("#segScent").classList.toggle("seg--one", SCENTS[f].length === 1);
   }
   $("#segScent").addEventListener("change", function () { updateShop(); });
   function updateShop() {
@@ -389,6 +388,9 @@
     $("#shopSummary").textContent = (s.qty > 1 ? s.qty + " × " : "") + s.pack + " " + variantName(s.formula, s.scent) + " wipes";
     var pr = $("#shopPrice"); pr.textContent = gbp(price); pr.classList.remove("tick"); void pr.offsetWidth; pr.classList.add("tick");
     $("#addMsg").textContent = "";
+    var lv = function (k, t) { var el = $('[data-val="' + k + '"]'); if (el) el.textContent = t; };
+    var fb = $('input[name=formula]:checked + span b'), sb = $('input[name=scent]:checked + span');
+    lv("formula", fb ? fb.textContent : ""); lv("scent", sb ? sb.textContent : ""); lv("pack", Math.round(PACKS[s.pack] / s.pack) + "p a wipe");
     drawPack(s);
   }
   /* ---------- pack visual: one pouch per 10 wipes, fanned out (pattern from Norma's store) ---------- */

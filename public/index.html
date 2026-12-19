@@ -118,21 +118,21 @@
     <h2 class="display display--m" id="shopTitle">Build your<br>pack.</h2>
 
     <fieldset class="field">
-      <legend><i>01</i>Choose your formula</legend>
+      <legend><span>Formula</span><span class="field__val" data-val="formula"></span></legend>
       <div class="seg seg--3" id="segFormula">
         <label><input type="radio" name="formula" value="antibacterial" checked><span><b>Antibacterial</b><small>Lemon</small></span></label>
         <label><input type="radio" name="formula" value="gentle"><span><b>Gentle</b><small>Scentless or rose water</small></span></label>
-        <label class="is-soon" title="Coming soon"><input type="radio" name="formula" value="antisweat" disabled><span><b>Anti-sweat</b><small>Peppermint</small><u>Coming soon</u></span></label>
+        <label class="is-soon" title="Coming soon"><input type="radio" name="formula" value="antisweat" disabled><span><b>Anti-sweat</b><small>Peppermint</small><u>Soon</u></span></label>
       </div>
     </fieldset>
 
     <fieldset class="field" id="scentField">
-      <legend><i>02</i>Choose your scent</legend>
-      <div class="seg seg--scent" id="segScent"></div>
+      <legend><span>Scent</span><span class="field__val" data-val="scent"></span></legend>
+      <div class="pills" id="segScent"></div>
     </fieldset>
 
     <fieldset class="field">
-      <legend><i>03</i>Choose your pack</legend>
+      <legend><span>Pack size</span><span class="field__val" data-val="pack"></span></legend>
       <div class="packs" id="packs">
         <label><input type="radio" name="pack" value="10" checked><span><b>10</b><small>wipes</small><em>£5</em></span></label>
         <label><input type="radio" name="pack" value="20"><span><b>20</b><small>wipes</small><em>£9</em></span></label>
@@ -140,23 +140,19 @@
       </div>
     </fieldset>
 
-    <div class="field field--row">
-      <span class="field__label" id="qtyLabel"><i>04</i>How many packs</span>
-      <div class="stepper" role="group" aria-labelledby="qtyLabel">
-        <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
-        <output id="qty" aria-live="polite">1</output>
-        <button type="button" data-step="1" aria-label="Increase quantity">+</button>
-      </div>
-    </div>
-
     <div class="shop__total">
       <span id="shopSummary">10 Antibacterial wipes</span>
       <strong id="shopPrice">£5.00</strong>
     </div>
-    <div class="shop__actions">
+    <div class="shop__buy">
+      <div class="stepper" role="group" aria-label="Number of packs">
+        <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
+        <output id="qty" aria-live="polite">1</output>
+        <button type="button" data-step="1" aria-label="Increase quantity">+</button>
+      </div>
       <button class="cta-solid cta-solid--wide" id="addBtn"><span>Add to bag</span><i aria-hidden="true">+</i></button>
-      <button class="cta-ghost" id="buyBtn">Pre-order now</button>
     </div>
+    <button class="cta-ghost shop__now" id="buyBtn">Pre-order now</button>
     <p class="shop__fine" id="addMsg" role="status" aria-live="polite"></p>
   </div>
 </section>
