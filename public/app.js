@@ -14,6 +14,13 @@
     antibacterial: { name: "Antibacterial", note: "With salicylic acid", img: "/assets/sachets-front.webp" },
     gentle: { name: "Gentle", note: "Aloe vera and chamomile", img: "/assets/pouches.webp" }
   };
+  // scents per formula; the first is the default. Anti-sweat (peppermint) is coming soon and can't be ordered yet.
+  var SCENTS = {
+    antibacterial: [["lemon", "Lemon", "Fresh citrus"]],
+    gentle: [["scentless", "Scentless", "No added fragrance"], ["rose", "Rose water", "Soft and floral"]]
+  };
+  function scentOf(f, sc) { var l = SCENTS[f] || []; for (var k = 0; k < l.length; k++) if (l[k][0] === sc) return l[k]; return null; }
+  function variantName(f, sc) { var x = scentOf(f, sc); return FORMULAS[f].name + (x ? " · " + x[1] : ""); }
   var PACKS = { 10: 500, 20: 900, 50: 2000 };
   var FREE_SHIP_FROM = 2000;
   var SHIPPING = {
@@ -358,15 +365,28 @@
   /* ---------- configurator ---------- */
   var qty = 1;
   function sel() {
-    return { formula: $('input[name=formula]:checked').value, pack: +$('input[name=pack]:checked').value, qty: qty };
+    var f = $('input[name=formula]:checked').value, sc = $('input[name=scent]:checked');
+    return { formula: f, scent: sc ? sc.value : SCENTS[f][0][0], pack: +$('input[name=pack]:checked').value, qty: qty };
   }
   function setFormula(f) {
     var r = $('input[name=formula][value="' + f + '"]'); if (r) { r.checked = true; updateShop(); }
   }
+  var scentFor = "";
+  function renderScents() {
+    var f = $('input[name=formula]:checked').value; if (f === scentFor) return;
+    var prev = $('input[name=scent]:checked'), keep = prev && scentOf(f, prev.value) ? prev.value : SCENTS[f][0][0];
+    scentFor = f;
+    $("#segScent").innerHTML = SCENTS[f].map(function (x) {
+      return '<label><input type="radio" name="scent" value="' + x[0] + '"' + (x[0] === keep ? " checked" : "") + '><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span></label>';
+    }).join("");
+    $("#segScent").classList.toggle("seg--one", SCENTS[f].length === 1);
+  }
+  $("#segScent").addEventListener("change", function () { updateShop(); });
   function updateShop() {
+    renderScents();
     var s = sel(), price = PACKS[s.pack] * s.qty;
     $("#qty").textContent = s.qty;
-    $("#shopSummary").textContent = (s.qty > 1 ? s.qty + " × " : "") + s.pack + " " + FORMULAS[s.formula].name + " wipes";
+    $("#shopSummary").textContent = (s.qty > 1 ? s.qty + " × " : "") + s.pack + " " + variantName(s.formula, s.scent) + " wipes";
     var pr = $("#shopPrice"); pr.textContent = gbp(price); pr.classList.remove("tick"); void pr.offsetWidth; pr.classList.add("tick");
     $("#addMsg").textContent = "";
     drawPack(s);
@@ -379,7 +399,7 @@
     var th = $('.gal__thumbs [data-v="0"] img'), base = th ? th.getAttribute("src").replace(/pouch-[a-z]+\.webp$/, "") : "";
     var img = base + "pouch-" + (s.formula === "gentle" ? "gentle" : "anti") + ".webp";
     $("#packCapN").textContent = n + (n === 1 ? " pouch" : " pouches");
-    $("#packCapW").textContent = (n * 10) + " wipes · " + FORMULAS[s.formula].name;
+    $("#packCapW").textContent = (n * 10) + " wipes · " + variantName(s.formula, s.scent);
     if (th) th.setAttribute("src", img);
     if (key === packKey) return; packKey = key;
     var html = "";
@@ -424,22 +444,42 @@
   var CART_KEY = "afterset.bag.v1";
   var cart = [];
   try { cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]").filter(validLine); } catch (e) { cart = []; }
-  function validLine(l) { return l && FORMULAS[l.formula] && PACKS[l.pack] && l.qty >= 1 && l.qty <= 10; }
+  function validLine(l) {
+    if (!l || !FORMULAS[l.formula] || !SCENTS[l.formula] || !PACKS[l.pack] || !(l.qty >= 1 && l.qty <= 10)) return false;
+    if (!scentOf(l.formula, l.scent)) l.scent = SCENTS[l.formula][0][0]; // bags saved before scents existed
+    return true;
+  }
+  // fold together lines that became the same variant and pack
+  function mergeCart() {
+    var out = [];
+    cart.forEach(function (l) {
+      var ex = out.find(function (o) { return o.formula === l.formula && o.scent === l.scent && o.pack === l.pack; });
+      if (ex) ex.qty = clamp(ex.qty + l.qty, 1, 10); else out.push(l);
+    });
+    cart = out;
+  }
+  var VARIANTS = [];
+  Object.keys(SCENTS).forEach(function (f) { SCENTS[f].forEach(function (x) { VARIANTS.push([f, x[0]]); }); });
   function save() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} }
   function addToCart(s) {
-    var ex = cart.find(function (l) { return l.formula === s.formula && l.pack === s.pack; });
-    if (ex) ex.qty = clamp(ex.qty + s.qty, 1, 10); else cart.push({ formula: s.formula, pack: s.pack, qty: s.qty });
-    save(); renderCart(true);
+    var at = cart.findIndex(function (l) { return l.formula === s.formula && l.scent === s.scent && l.pack === s.pack; });
+    if (at > -1) cart[at].qty = clamp(cart[at].qty + s.qty, 1, 10); else { cart.push({ formula: s.formula, scent: s.scent, pack: s.pack, qty: s.qty }); at = cart.length - 1; }
+    save(); renderCart(true, at);
   }
   function subtotal() { return cart.reduce(function (a, l) { return a + PACKS[l.pack] * l.qty; }, 0); }
   function count() { return cart.reduce(function (a, l) { return a + l.qty; }, 0); }
-  function lineHTML(l, i, editable) {
-    var f = FORMULAS[l.formula];
-    return '<div class="line"><img src="' + f.img + '" alt="" width="72" height="72" loading="lazy"><div><b>' + f.name + " · " + l.pack + " wipes</b><small>" + f.note + (editable ? "" : " · Qty " + l.qty) + "</small>" +
+  function lineHTML(l, i, editable, isNew) {
+    var f = FORMULAS[l.formula] || FORMULAS.antibacterial, sc = scentOf(l.formula, l.scent);
+    var opts = editable ? '<div class="line__opts"><select data-vi="' + i + '" aria-label="Formula and scent">' + VARIANTS.map(function (v) {
+        return '<option value="' + v[0] + ":" + v[1] + '"' + (v[0] === l.formula && v[1] === l.scent ? " selected" : "") + ">" + variantName(v[0], v[1]) + "</option>";
+      }).join("") + '</select><select data-pi="' + i + '" aria-label="Pack size">' + Object.keys(PACKS).map(function (k) {
+        return '<option value="' + k + '"' + (+k === l.pack ? " selected" : "") + ">" + k + " wipes</option>";
+      }).join("") + "</select></div>" : "";
+    return '<div class="line' + (isNew ? " line--new" : "") + '"><img src="' + f.img + '" alt="" width="72" height="72" loading="lazy"><div><b>' + f.name + (sc ? " · " + sc[1] : "") + "</b><small>" + l.pack + " wipes" + (editable ? "" : " · Qty " + l.qty) + "</small>" + opts +
       (editable ? '<div class="line__ctrl"><div class="stepper" role="group" aria-label="Quantity"><button type="button" data-i="' + i + '" data-d="-1" aria-label="Decrease">−</button><output>' + l.qty + '</output><button type="button" data-i="' + i + '" data-d="1" aria-label="Increase">+</button></div><button class="line__rm" data-rm="' + i + '">Remove</button></div>' : "") +
       '</div><span class="line__price">' + gbp(PACKS[l.pack] * l.qty) + "</span></div>";
   }
-  function renderCart(bump) {
+  function renderCart(bump, newIdx) {
     var n = count(), b = $("#bagBtn");
     $("#bagCount").textContent = n; b.classList.toggle("has", n > 0);
     if (bump) { b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
@@ -448,7 +488,7 @@
       body.innerHTML = '<div class="empty"><p>Your bag is empty.</p><a class="cta-ghost" href="#shop" data-close-bag>Build your pack</a></div>';
       $("#bagFoot").hidden = true;
     } else {
-      body.innerHTML = cart.map(function (l, i) { return lineHTML(l, i, true); }).join("");
+      body.innerHTML = cart.map(function (l, i) { return lineHTML(l, i, true, i === newIdx); }).join("");
       $("#bagFoot").hidden = false;
     }
     var sub = subtotal();
@@ -462,6 +502,15 @@
     if (t.dataset.d) { var l = cart[+t.dataset.i]; l.qty = clamp(l.qty + +t.dataset.d, 1, 10); save(); renderCart(); }
     else if (t.dataset.rm) { cart.splice(+t.dataset.rm, 1); save(); renderCart(); }
     else if (t.hasAttribute("data-close-bag")) closeBag();
+  });
+  // change formula, scent or pack size right in the bag
+  $("#bagLines").addEventListener("change", function (e) {
+    var t = e.target, l;
+    if (t.dataset.vi) { l = cart[+t.dataset.vi]; var v = t.value.split(":"); l.formula = v[0]; l.scent = v[1]; }
+    else if (t.dataset.pi) { l = cart[+t.dataset.pi]; l.pack = +t.value; }
+    else return;
+    mergeCart(); save(); renderCart();
+    $("#bagAdded").textContent = "Bag updated";
   });
 
   /* drawer */
@@ -482,7 +531,7 @@
     if ($("#checkout").hidden) { document.body.classList.remove("lock"); if (lenis) lenis.start(); }
     if (lastFocus) lastFocus.focus();
   }
-  $("#bagBtn").addEventListener("click", openBag);
+  $("#bagBtn").addEventListener("click", function () { $("#bagAdded").textContent = ""; openBag(); });
   scrim.addEventListener("click", closeBag);
   $$("[data-close]").forEach(function (b) { b.addEventListener("click", closeBag); });
   document.addEventListener("keydown", function (e) {
@@ -492,8 +541,10 @@
 
   $("#addBtn").addEventListener("click", function () {
     var s = sel(); addToCart(s);
-    $("#addMsg").textContent = "Added " + (s.qty > 1 ? s.qty + " × " : "") + s.pack + " " + FORMULAS[s.formula].name + " to your bag.";
-    toast("Added to bag");
+    $("#addMsg").textContent = "Added " + (s.qty > 1 ? s.qty + " × " : "") + s.pack + " " + variantName(s.formula, s.scent) + " to your bag.";
+    // open the bag so it's clear what went in
+    $("#bagAdded").textContent = "Added " + (s.qty > 1 ? s.qty + " × " : "") + s.pack + " " + variantName(s.formula, s.scent);
+    openBag();
   });
   $("#buyBtn").addEventListener("click", function () { addToCart(sel()); openCheckout(); });
   $("#checkoutBtn").addEventListener("click", function () { openCheckout(); });
@@ -654,7 +705,7 @@
         var t = totals(), A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", id = "AFT-";
         for (var i = 0; i < 6; i++) id += A[Math.floor(Math.random() * A.length)];
         res({ id: id, token: "preview", status: "reserved", payment: "reserve", shipping: shipMethod,
-          items: cart.map(function (l) { return { formula: l.formula, pack: l.pack, qty: l.qty }; }),
+          items: cart.map(function (l) { return { formula: l.formula, scent: l.scent, pack: l.pack, qty: l.qty }; }),
           subtotal: t.sub, shippingCost: t.ship, total: t.total, email: details.email, firstName: details.firstName, checkoutUrl: null });
       }, 900);
     });

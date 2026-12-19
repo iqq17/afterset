@@ -7,6 +7,11 @@ export const FORMULAS = {
   gentle: { name: "Gentle", note: "Aloe vera and chamomile" },
 } as const;
 export type Formula = keyof typeof FORMULAS;
+// scents per formula; the first is the default. Anti-sweat (peppermint) is coming soon and not orderable yet.
+export const SCENTS: Record<Formula, Record<string, string>> = {
+  antibacterial: { lemon: "Lemon" },
+  gentle: { scentless: "Scentless", rose: "Rose water" },
+};
 export const PACKS: Record<number, number> = { 10: 500, 20: 900, 50: 2000 }; // pence
 export const FREE_SHIP_FROM = 2000;
 export const SHIPPING = {
@@ -16,7 +21,7 @@ export const SHIPPING = {
 export type ShipMethod = keyof typeof SHIPPING;
 export const SHIP_WINDOW_DEFAULT = "early 2027";
 
-export type Line = { formula: Formula; pack: number; qty: number };
+export type Line = { formula: Formula; scent: string; pack: number; qty: number };
 export type Customer = {
   email: string; firstName: string; lastName: string; line1: string; line2: string;
   city: string; postcode: string; phone: string; marketing: boolean;
@@ -49,9 +54,12 @@ export function normalise(body: any): { items: Line[]; customer: Customer; shipp
     const pack = Number(it?.pack);
     const qty = Math.floor(Number(it?.qty));
     if (!(formula in FORMULAS) || !(pack in PACKS) || !(qty >= 1 && qty <= 10)) throw new HttpError(400, "Your bag has an item we don't recognise. Please rebuild it.");
-    const key = formula + ":" + pack;
+    const scents = SCENTS[formula];
+    const scent = it?.scent === undefined ? Object.keys(scents)[0] : String(it.scent);
+    if (!(scent in scents)) throw new HttpError(400, "Your bag has a scent we don't recognise. Please rebuild it.");
+    const key = formula + ":" + scent + ":" + pack;
     const ex = merged.get(key);
-    if (ex) ex.qty = Math.min(10, ex.qty + qty); else merged.set(key, { formula, pack, qty });
+    if (ex) ex.qty = Math.min(10, ex.qty + qty); else merged.set(key, { formula, scent, pack, qty });
   }
   const items = [...merged.values()];
   if (!items.length) throw new HttpError(400, "Your bag is empty.");
@@ -137,7 +145,7 @@ export async function createOrder(store: OrderStore, env: Env, origin: string, b
       q.set(`line_items[${i}][quantity]`, String(l.qty));
       q.set(`line_items[${i}][price_data][currency]`, "gbp");
       q.set(`line_items[${i}][price_data][unit_amount]`, String(PACKS[l.pack]));
-      q.set(`line_items[${i}][price_data][product_data][name]`, `Afterset ${FORMULAS[l.formula].name} body wipes, ${l.pack} pack`);
+      q.set(`line_items[${i}][price_data][product_data][name]`, `Afterset ${FORMULAS[l.formula].name} (${SCENTS[l.formula][l.scent]}) body wipes, ${l.pack} pack`);
       q.set(`line_items[${i}][price_data][product_data][description]`, `Pre-order. ${l.pack} individually wrapped XL wipes, 30 x 30 cm.`);
     });
     if (order.shippingCost > 0) {

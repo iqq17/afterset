@@ -119,14 +119,20 @@
 
     <fieldset class="field">
       <legend><i>01</i>Choose your formula</legend>
-      <div class="seg" id="segFormula">
-        <label><input type="radio" name="formula" value="antibacterial" checked><span><b>Antibacterial</b><small>Salicylic acid</small></span></label>
-        <label><input type="radio" name="formula" value="gentle"><span><b>Gentle</b><small>Aloe and chamomile</small></span></label>
+      <div class="seg seg--3" id="segFormula">
+        <label><input type="radio" name="formula" value="antibacterial" checked><span><b>Antibacterial</b><small>Lemon</small></span></label>
+        <label><input type="radio" name="formula" value="gentle"><span><b>Gentle</b><small>Scentless or rose water</small></span></label>
+        <label class="is-soon" title="Coming soon"><input type="radio" name="formula" value="antisweat" disabled><span><b>Anti-sweat</b><small>Peppermint</small><u>Coming soon</u></span></label>
       </div>
     </fieldset>
 
+    <fieldset class="field" id="scentField">
+      <legend><i>02</i>Choose your scent</legend>
+      <div class="seg seg--scent" id="segScent"></div>
+    </fieldset>
+
     <fieldset class="field">
-      <legend><i>02</i>Choose your pack</legend>
+      <legend><i>03</i>Choose your pack</legend>
       <div class="packs" id="packs">
         <label><input type="radio" name="pack" value="10" checked><span><b>10</b><small>wipes</small><em>£5</em></span></label>
         <label><input type="radio" name="pack" value="20"><span><b>20</b><small>wipes</small><em>£9</em></span></label>
@@ -135,7 +141,7 @@
     </fieldset>
 
     <div class="field field--row">
-      <span class="field__label" id="qtyLabel"><i>03</i>How many packs</span>
+      <span class="field__label" id="qtyLabel"><i>04</i>How many packs</span>
       <div class="stepper" role="group" aria-labelledby="qtyLabel">
         <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
         <output id="qty" aria-live="polite">1</output>
@@ -240,7 +246,7 @@
   <div class="faq__list">
     <details><summary>When will my pre-order ship?</summary><p>The first batch ships <span data-ship></span>. We'll email you when your pack is on its way, with tracking.</p></details>
     <details><summary>When am I charged, and can I cancel?</summary><p>You choose at checkout: pay now by card, or reserve with nothing to pay today and we'll email a secure payment link before your pack ships. You can cancel any time before dispatch for a full refund.</p></details>
-    <details><summary>Which formula should I choose?</summary><p>Antibacterial has salicylic acid and helps reduce bacteria and control odour. Gentle has aloe vera and chamomile extract and soothes and nourishes the skin. Both are 30 × 30 cm and individually wrapped, 10 to a pouch.</p></details>
+    <details><summary>Which formula should I choose?</summary><p>Antibacterial (lemon) has salicylic acid and helps reduce bacteria and control odour. Gentle has aloe vera and chamomile to soothe the skin, and comes scentless or in rose water. An anti-sweat peppermint line is coming soon. Every wipe is 30 × 30 cm and individually wrapped, 10 to a pouch.</p></details>
   </div>
 </section>
 </main>
@@ -260,7 +266,7 @@
 <!-- BAG DRAWER -->
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" aria-label="Your bag" aria-hidden="true" tabindex="-1">
-  <div class="drawer__head"><h2>Your bag</h2><button class="x" data-close aria-label="Close bag">×</button></div>
+  <div class="drawer__head"><h2>Your bag</h2><p class="bag__added" id="bagAdded" role="status" aria-live="polite"></p><button class="x" data-close aria-label="Close bag">×</button></div>
   <div class="drawer__body" id="bagLines"></div>
   <div class="drawer__foot" id="bagFoot">
     <div class="ship-meter" id="shipMeter"><span id="shipMeterTxt"></span><i><u id="shipMeterBar"></u></i></div>
