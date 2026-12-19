@@ -73,7 +73,7 @@
   function runLoader(done) {
     var L = $("#loader");
     if (reduce || !L) { doc.classList.add("no-loader"); done(); return; }
-    setTimeout(function () { L.classList.add("out"); done(); setTimeout(function () { L.remove(); }, 900); }, 650);
+    setTimeout(function () { L.classList.add("out"); done(); setTimeout(function () { L.remove(); }, 900); }, 1500);
   }
 
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";

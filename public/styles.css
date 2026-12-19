@@ -1080,5 +1080,5 @@ html.film-lock,html.film-lock body{overflow:hidden;overscroll-behavior:none;touc
 /* splash: wordmark only, centred, brief (19 Dec) */
 .loader{gap:0;transition:opacity .55s var(--ease),visibility .55s}
 .loader.out{clip-path:none;opacity:0;visibility:hidden}
-.loader__mark{font:400 clamp(22px,3.2vw,44px)/1 var(--f-body);letter-spacing:.6em;text-indent:.6em;color:var(--bone);animation:markIn .5s var(--ease) both}
+.loader__mark{font:400 clamp(22px,3.2vw,44px)/1 var(--f-body);letter-spacing:.6em;text-indent:.6em;color:var(--bone);animation:markIn .9s var(--ease) both}
 @keyframes markIn{from{opacity:0;letter-spacing:.9em;text-indent:.9em}to{opacity:1}}
