@@ -69,24 +69,11 @@
 
   /* ---------- loader ---------- */
   var film = $("#film");
+  // splash: just the wordmark, centred, for a moment, then the page
   function runLoader(done) {
     var L = $("#loader");
     if (reduce || !L) { doc.classList.add("no-loader"); done(); return; }
-    var num = $("#loadNum"), bar = $("#loadBar"), t0 = performance.now(), p = 0, fin = false;
-    function end() {
-      if (fin) return; fin = true;
-      num.textContent = "30"; bar.style.transform = "scaleX(1)";
-      setTimeout(function () { L.classList.add("out"); done(); setTimeout(function () { L.remove(); }, 1100); }, 220);
-    }
-    (function tick() {
-      var el = performance.now() - t0, ready = film && film.readyState >= 2;
-      var target = ready ? 100 : Math.min(85, el / 22);
-      p += (target - p) * 0.12;
-      num.textContent = String(Math.round(p * 0.3)).padStart(2, "0");
-      bar.style.transform = "scaleX(" + p / 100 + ")";
-      if ((ready && el > 700 && p > 97) || el > 2600) return end();
-      requestAnimationFrame(tick);
-    })();
+    setTimeout(function () { L.classList.add("out"); done(); setTimeout(function () { L.remove(); }, 900); }, 650);
   }
 
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
