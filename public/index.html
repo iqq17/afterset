@@ -44,9 +44,9 @@
 
 <div class="menu" id="menu" aria-hidden="true" hidden>
   <nav class="menu__links" aria-label="Menu">
-    <a href="#how"><small>01</small>How it works</a>
-    <a href="#ingredients"><small>02</small>What's inside</a>
-    <a href="#shop"><small>03</small>Build your pack</a>
+    <a href="#shop"><small>01</small>Build your pack</a>
+    <a href="#how"><small>02</small>How it works</a>
+    <a href="#ingredients"><small>03</small>What's inside</a>
     <a href="#faq"><small>04</small>Questions</a>
   </nav>
   <a class="cta-solid menu__cta" href="#shop"><span>Pre-order · from £5</span><i aria-hidden="true">→</i></a>
@@ -85,6 +85,75 @@
   <p class="statement__text" data-split>Built for the gap between the last rep and the rest of your day. Thirty seconds and you're back.</p>
 </section>
 
+
+<!-- 06 SHOP -->
+<section class="shop shop--dark" id="shop" aria-labelledby="shopTitle">
+  <div class="shop__media">
+    <div class="shop__sticky">
+      <div class="gal">
+        <div class="gal__stage">
+          <div class="gal__view gal__view--pack is-on" data-v="0">
+            <div class="packviz" id="packViz" aria-hidden="true"></div>
+            <p class="packviz__cap"><b id="packCapN">1 pouch</b><span id="packCapW">10 wipes · Antibacterial</span></p>
+          </div>
+          <img class="gal__view" data-v="1" src="/assets/sachets-front.webp" alt="Antibacterial and Gentle sachets" width="1000" height="914" loading="lazy" decoding="async">
+          <img class="gal__view" data-v="2" src="/assets/ing-wipe.webp" alt="The 30 by 30 cm wipe unfolded" width="1400" height="764" loading="lazy" decoding="async">
+          <img class="gal__view" data-v="3" src="/assets/step-go.webp" alt="Wiping down after training" width="690" height="790" loading="lazy" decoding="async">
+          
+        </div>
+        <div class="gal__thumbs" role="tablist" aria-label="Product images">
+          <button class="is-on" role="tab" aria-selected="true" data-v="0"><img src="/assets/pouch-anti.webp" alt="" loading="lazy"><span>Your pack</span></button>
+          <button role="tab" aria-selected="false" data-v="1"><img src="/assets/sachets-front.webp" alt="" loading="lazy"><span>Sachets</span></button>
+          <button role="tab" aria-selected="false" data-v="2"><img src="/assets/ing-wipe-sm.webp" alt="" loading="lazy"><span>The wipe</span></button>
+          <button role="tab" aria-selected="false" data-v="3"><img src="/assets/step-go.webp" alt="" loading="lazy"><span>In use</span></button>
+        </div>
+      </div>
+      <ul class="shop__chips">
+        <li>Pay when it ships</li><li>Cancel any time</li><li>Free UK delivery over £20</li>
+      </ul>
+    </div>
+  </div>
+  <div class="shop__form">
+    <p class="eyebrow">Ships <span data-ship></span></p>
+    <h2 class="display display--m" id="shopTitle">Build your<br>pack.</h2>
+
+    <fieldset class="field">
+      <legend><i>01</i>Choose your formula</legend>
+      <div class="seg" id="segFormula">
+        <label><input type="radio" name="formula" value="antibacterial" checked><span><b>Antibacterial</b><small>Salicylic acid</small></span></label>
+        <label><input type="radio" name="formula" value="gentle"><span><b>Gentle</b><small>Aloe and chamomile</small></span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend><i>02</i>Choose your pack</legend>
+      <div class="packs" id="packs">
+        <label><input type="radio" name="pack" value="10" checked><span><b>10</b><small>wipes</small><em>£5</em></span></label>
+        <label><input type="radio" name="pack" value="20"><span><b>20</b><small>wipes</small><em>£9</em></span></label>
+        <label><input type="radio" name="pack" value="50"><span><b>50</b><small>wipes</small><em>£20</em><u>Best value</u></span></label>
+      </div>
+    </fieldset>
+
+    <div class="field field--row">
+      <span class="field__label" id="qtyLabel"><i>03</i>How many packs</span>
+      <div class="stepper" role="group" aria-labelledby="qtyLabel">
+        <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
+        <output id="qty" aria-live="polite">1</output>
+        <button type="button" data-step="1" aria-label="Increase quantity">+</button>
+      </div>
+    </div>
+
+    <div class="shop__total">
+      <span id="shopSummary">10 Antibacterial wipes</span>
+      <strong id="shopPrice">£5.00</strong>
+    </div>
+    <div class="shop__actions">
+      <button class="cta-solid cta-solid--wide" id="addBtn"><span>Add to bag</span><i aria-hidden="true">+</i></button>
+      <button class="cta-ghost" id="buyBtn">Pre-order now</button>
+    </div>
+    <p class="shop__fine" id="addMsg" role="status" aria-live="polite"></p>
+  </div>
+</section>
 
 <!-- 04 HOW -->
 <section class="how" id="how" aria-labelledby="howTitle">
@@ -164,74 +233,6 @@
 
 
 
-<!-- 06 SHOP -->
-<section class="shop shop--dark" id="shop" aria-labelledby="shopTitle">
-  <div class="shop__media">
-    <div class="shop__sticky">
-      <div class="gal">
-        <div class="gal__stage">
-          <div class="gal__view gal__view--pack is-on" data-v="0">
-            <div class="packviz" id="packViz" aria-hidden="true"></div>
-            <p class="packviz__cap"><b id="packCapN">1 pouch</b><span id="packCapW">10 wipes · Antibacterial</span></p>
-          </div>
-          <img class="gal__view" data-v="1" src="/assets/sachets-front.webp" alt="Antibacterial and Gentle sachets" width="1000" height="914" loading="lazy" decoding="async">
-          <img class="gal__view" data-v="2" src="/assets/ing-wipe.webp" alt="The 30 by 30 cm wipe unfolded" width="1400" height="764" loading="lazy" decoding="async">
-          <img class="gal__view" data-v="3" src="/assets/step-go.webp" alt="Wiping down after training" width="690" height="790" loading="lazy" decoding="async">
-          
-        </div>
-        <div class="gal__thumbs" role="tablist" aria-label="Product images">
-          <button class="is-on" role="tab" aria-selected="true" data-v="0"><img src="/assets/pouch-anti.webp" alt="" loading="lazy"><span>Your pack</span></button>
-          <button role="tab" aria-selected="false" data-v="1"><img src="/assets/sachets-front.webp" alt="" loading="lazy"><span>Sachets</span></button>
-          <button role="tab" aria-selected="false" data-v="2"><img src="/assets/ing-wipe-sm.webp" alt="" loading="lazy"><span>The wipe</span></button>
-          <button role="tab" aria-selected="false" data-v="3"><img src="/assets/step-go.webp" alt="" loading="lazy"><span>In use</span></button>
-        </div>
-      </div>
-      <ul class="shop__chips">
-        <li>Pay when it ships</li><li>Cancel any time</li><li>Free UK delivery over £20</li>
-      </ul>
-    </div>
-  </div>
-  <div class="shop__form">
-    <p class="eyebrow">Ships <span data-ship></span></p>
-    <h2 class="display display--m" id="shopTitle">Build your<br>pack.</h2>
-
-    <fieldset class="field">
-      <legend><i>01</i>Choose your formula</legend>
-      <div class="seg" id="segFormula">
-        <label><input type="radio" name="formula" value="antibacterial" checked><span><b>Antibacterial</b><small>Salicylic acid</small></span></label>
-        <label><input type="radio" name="formula" value="gentle"><span><b>Gentle</b><small>Aloe and chamomile</small></span></label>
-      </div>
-    </fieldset>
-
-    <fieldset class="field">
-      <legend><i>02</i>Choose your pack</legend>
-      <div class="packs" id="packs">
-        <label><input type="radio" name="pack" value="10" checked><span><b>10</b><small>wipes</small><em>£5</em></span></label>
-        <label><input type="radio" name="pack" value="20"><span><b>20</b><small>wipes</small><em>£9</em></span></label>
-        <label><input type="radio" name="pack" value="50"><span><b>50</b><small>wipes</small><em>£20</em><u>Best value</u></span></label>
-      </div>
-    </fieldset>
-
-    <div class="field field--row">
-      <span class="field__label" id="qtyLabel"><i>03</i>How many packs</span>
-      <div class="stepper" role="group" aria-labelledby="qtyLabel">
-        <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
-        <output id="qty" aria-live="polite">1</output>
-        <button type="button" data-step="1" aria-label="Increase quantity">+</button>
-      </div>
-    </div>
-
-    <div class="shop__total">
-      <span id="shopSummary">10 Antibacterial wipes</span>
-      <strong id="shopPrice">£5.00</strong>
-    </div>
-    <div class="shop__actions">
-      <button class="cta-solid cta-solid--wide" id="addBtn"><span>Add to bag</span><i aria-hidden="true">+</i></button>
-      <button class="cta-ghost" id="buyBtn">Pre-order now</button>
-    </div>
-    <p class="shop__fine" id="addMsg" role="status" aria-live="polite"></p>
-  </div>
-</section>
 
 <!-- 07 FAQ -->
 <section class="faq" id="faq" aria-labelledby="faqTitle">
