@@ -1092,3 +1092,7 @@ html.film-lock,html.film-lock body{overflow:hidden;overscroll-behavior:none;touc
 .gal__view--pack .packviz__cap b{color:#0b0b0c}
 .gal__view--pack .packviz__cap span{color:#1d4252}
 .gal__view--pack .packviz__more{background:#0b0b0c;color:#a8d8ea}
+
+/* pack caption: just the wipes line, centred (jef 19 Dec) */
+.packviz__cap{justify-content:center;text-align:center}
+.packviz__cap b{display:none}
